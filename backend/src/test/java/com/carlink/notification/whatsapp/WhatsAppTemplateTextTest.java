@@ -19,8 +19,8 @@ class WhatsAppTemplateTextTest {
 
     @Test
     void emptyNoteBecomesADashBecauseWhatsAppRefusesEmptyVariables() {
-        assertThat(WhatsAppTemplateText.note(null)).isEqualTo("—");
-        assertThat(WhatsAppTemplateText.note(" \n ")).isEqualTo("—");
+        assertThat(WhatsAppTemplateText.note(null)).isEqualTo("-");
+        assertThat(WhatsAppTemplateText.note(" \n ")).isEqualTo("-");
     }
 
     @Test

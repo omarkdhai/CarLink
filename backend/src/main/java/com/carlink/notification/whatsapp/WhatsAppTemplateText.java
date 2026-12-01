@@ -14,7 +14,7 @@ import com.carlink.notification.sms.AlertSms;
 final class WhatsAppTemplateText {
 
     /** Stands in for a missing note: an empty variable is rejected. */
-    static final String NO_NOTE = "—";
+    static final String NO_NOTE = "-";
     static final int NOTE_MAX = 900;
 
     private WhatsAppTemplateText() {

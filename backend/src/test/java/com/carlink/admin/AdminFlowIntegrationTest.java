@@ -258,7 +258,7 @@ class AdminFlowIntegrationTest extends AbstractIntegrationTest {
     @Test
     void adminDashboardReflectsTodaysActivityWithGapFreeSeries() throws Exception {
         Admin admin = newAdmin();
-        Owner owner = newOwner(); // places a SINGLE order (7 + 20 TND) via freshStickerCode
+        Owner owner = newOwner(); // places a SINGLE order (7 + 29 TND) via freshStickerCode
         fileReportAsVisitor(owner.auth);
 
         MvcResult result = mockMvc.perform(get("/api/v1/admin/stats/dashboard?days=30")
@@ -274,7 +274,7 @@ class AdminFlowIntegrationTest extends AbstractIntegrationTest {
         assertThat(d.get("growth")).hasSize(30);
         assertThat(d.get("contactsByHour")).hasSize(24);
         assertThat(d.at("/kpis/orders/value").asDouble()).isGreaterThanOrEqualTo(1);
-        assertThat(d.at("/kpis/revenue/value").asDouble()).isGreaterThanOrEqualTo(27);
+        assertThat(d.at("/kpis/revenue/value").asDouble()).isGreaterThanOrEqualTo(36);
         assertThat(d.at("/kpis/newUsers/value").asDouble()).isGreaterThanOrEqualTo(2);
         assertThat(d.at("/kpis/contacts/value").asDouble()).isGreaterThanOrEqualTo(1);
         assertThat(d.at("/stickers/issued").asLong()).isGreaterThanOrEqualTo(1);

@@ -270,7 +270,7 @@ export function AppLayout() {
             </Link>
             <NavLink
               to="/notifications"
-              aria-label={`${t('nav.notifications')}${counts.notifications ? ` — ${badgeLabel(counts.notifications)}` : ''}`}
+              aria-label={`${t('nav.notifications')}${counts.notifications ? `: ${badgeLabel(counts.notifications)}` : ''}`}
               className={({ isActive }) =>
                 cn(
                   'relative h-10 w-10 rounded-xl flex items-center justify-center transition-colors',

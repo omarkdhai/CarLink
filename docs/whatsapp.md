@@ -14,7 +14,7 @@ visitor sees "could not be delivered" only when both SMS and WhatsApp fail.
   variables:
   - `{{1}}` is the reason line in Derja, the same as the SMS (e.g. `🚧 كرهبتك سادّة عليّ`).
   - `{{2}}` is the visitor's note exactly as typed, flattened to one line. When
-    there is no note it is `—`, because WhatsApp refuses empty variables.
+    there is no note it is `-`, because WhatsApp refuses empty variables.
     Unlike the SMS, the note is **not** cut to 66 characters.
 - The send (`MetaWhatsAppSender`) only says "accepted". Delivered, read or
   failed arrives later on the **webhook** `POST /api/v1/public/webhooks/whatsapp`.

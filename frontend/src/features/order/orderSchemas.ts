@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import i18n from '@/lib/i18n'
+import { PACK_PRICES } from '@/lib/pricing'
 import { GOVERNORATES, type Governorate, type StickerPackage } from '@/types'
 
 const t = (key: string) => i18n.t(key)
@@ -39,15 +40,14 @@ export const PACKS: {
   stickers: number
   badge: string | null
 }[] = [
-  { key: 'SINGLE', price: 20, stickers: 1, badge: null },
-  { key: 'DOUBLE', price: 35, stickers: 2, badge: 'landing.pricingPack2Badge' },
-  { key: 'BUSINESS', price: 350, stickers: 20, badge: 'landing.pricingPack3Badge' },
+  { key: 'SINGLE', ...PACK_PRICES.SINGLE, badge: null },
+  { key: 'DOUBLE', ...PACK_PRICES.DOUBLE, badge: 'landing.pricingPack2Badge' },
+  { key: 'BUSINESS', ...PACK_PRICES.BUSINESS, badge: 'landing.pricingPack3Badge' },
 ]
 
 export const PACK_MAX_QTY = 50
 
-/** Flat delivery fee (TND) added once per order — mirrors OrderService.DELIVERY_FEE. */
-export const DELIVERY_FEE = 7
+export { DELIVERY_FEE } from '@/lib/pricing'
 
 export function packIsPreselect(value: string | null): value is StickerPackage {
   return value === 'SINGLE' || value === 'DOUBLE' || value === 'BUSINESS'

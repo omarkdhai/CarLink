@@ -261,7 +261,7 @@ export default function AdminVehiclesPage() {
             </DetailSection>
             <DetailSection icon={User} title={t('admin.fleet.owner')}>
               <div className="flex items-center gap-3 rounded-xl border border-border p-4">
-                <Identity avatar={ownerName(selected)} primary={ownerName(selected) || '—'} secondary={selected.owner.email} />
+                <Identity avatar={ownerName(selected)} primary={ownerName(selected) || '-'} secondary={selected.owner.email} />
                 <Badge tone={selected.owner.active ? 'success' : 'neutral'} className="ms-auto">
                   {selected.owner.active ? t('admin.active') : t('admin.inactive')}
                 </Badge>

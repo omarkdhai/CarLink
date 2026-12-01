@@ -5,12 +5,13 @@ import java.math.BigDecimal;
 /**
  * Predefined sticker packages sold through the web shop. Each package carries
  * a fixed unit price and a sticker count; the buyer selects a package and
- * quantity — totals are always computed server-side.
+ * quantity — totals are always computed server-side. The frontend shows the
+ * same prices from {@code src/lib/pricing.ts}: change both together.
  */
 public enum StickerPackage {
-    SINGLE(new BigDecimal("20.00"), 1),
-    DOUBLE(new BigDecimal("35.00"), 2),
-    BUSINESS(new BigDecimal("350.00"), 20);
+    SINGLE(new BigDecimal("29.00"), 1),
+    DOUBLE(new BigDecimal("49.00"), 2),
+    BUSINESS(new BigDecimal("450.00"), 20);
 
     private final BigDecimal packPrice;
     private final int stickersPerPack;

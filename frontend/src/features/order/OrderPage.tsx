@@ -777,7 +777,7 @@ export default function OrderPage() {
                   {placeMutation.isPending ? (
                     <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
                   ) : null}
-                  {t('order.confirmOrder')} — {total.toFixed(2)} TND
+                  {t('order.confirmOrder')} ({total.toFixed(2)} TND)
                 </button>
               </nav>
 
