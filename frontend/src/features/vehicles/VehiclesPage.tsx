@@ -179,7 +179,7 @@ function VehicleTile({
               {v.status === 'ARCHIVED' && <Badge tone="neutral">{t('vehicle.archived')}</Badge>}
             </div>
             <p className="text-sm text-muted-fg mt-1 truncate">
-              {[v.nickname ? [v.brand, v.model].filter(Boolean).join(' ') : null, v.color].filter(Boolean).join(' · ') || '—'}
+              {[v.nickname ? [v.brand, v.model].filter(Boolean).join(' ') : null, v.color].filter(Boolean).join(' · ') || '-'}
             </p>
           </div>
         </div>

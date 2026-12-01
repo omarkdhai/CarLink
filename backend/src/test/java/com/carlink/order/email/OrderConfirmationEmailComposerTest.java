@@ -29,7 +29,7 @@ class OrderConfirmationEmailComposerTest {
                 .deliveryAddress(address)
                 .deliveryNotes(notes)
                 .status(OrderStatus.PLACED)
-                .totalAmount(new BigDecimal("77.00"))
+                .totalAmount(new BigDecimal("105.00"))
                 .currency("TND")
                 .createdAt(Instant.parse("2026-10-20T09:30:00Z"))
                 .build();
@@ -41,9 +41,9 @@ class OrderConfirmationEmailComposerTest {
                 .order(order)
                 .stickerPackage(StickerPackage.DOUBLE)
                 .quantity(2)
-                .unitPrice(new BigDecimal("35.00"))
+                .unitPrice(new BigDecimal("49.00"))
                 .stickersPerPack(2)
-                .subtotal(new BigDecimal("70.00"))
+                .subtotal(new BigDecimal("98.00"))
                 .build());
     }
 
@@ -59,8 +59,8 @@ class OrderConfirmationEmailComposerTest {
                 .contains("CL-AB12CD34")
                 .contains("Two-sticker pack")
                 .contains("4 stickers")
-                .contains("70.00 TND")
-                .contains("77.00 TND")
+                .contains("98.00 TND")
+                .contains("105.00 TND")
                 .contains("Le Kef")
                 .contains("+216 55 123 456")
                 .contains("Ring the bell")
@@ -69,9 +69,9 @@ class OrderConfirmationEmailComposerTest {
         assertThat(email.text())
                 .contains("Thanks, Aymen Ben Ali.")
                 .contains("Order: CL-AB12CD34")
-                .contains("Subtotal: 70.00 TND")
+                .contains("Subtotal: 98.00 TND")
                 .contains("Delivery: 7.00 TND")
-                .contains("Total: 77.00 TND")
+                .contains("Total: 105.00 TND")
                 .contains("Governorate: Le Kef")
                 .startsWith("Your order is confirmed!")
                 .contains("Need help? Reply to this email.");

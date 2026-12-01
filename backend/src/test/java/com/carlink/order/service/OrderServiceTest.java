@@ -97,18 +97,18 @@ class OrderServiceTest {
     @Test
     void createUsesServerSidePricesAndMintsExactNumberOfStickers() {
         stubPersistSucceeds();
-        // DOUBLE packs ×2 = 4 physical stickers, 35.00 × 2 + 7.00 delivery = 77.00 TND.
+        // DOUBLE packs ×2 = 4 physical stickers, 49.00 × 2 + 7.00 delivery = 105.00 TND.
         OrderCreateRequest request = orderRequest(
                 List.of(new OrderItemRequest(StickerPackage.DOUBLE, 2)));
 
         OrderResponse response = orderService.create(request);
 
         assertThat(response.reference()).startsWith("CL-");
-        assertThat(response.totalAmount()).isEqualByComparingTo("77.00");
+        assertThat(response.totalAmount()).isEqualByComparingTo("105.00");
         assertThat(response.currency()).isEqualTo("TND");
         assertThat(response.status()).isEqualTo("PLACED");
         assertThat(response.items()).hasSize(1);
-        assertThat(response.items().get(0).unitPrice()).isEqualByComparingTo("35.00");
+        assertThat(response.items().get(0).unitPrice()).isEqualByComparingTo("49.00");
         // The buyer gets no token, QR or activation code.
         assertThat(response.toString()).doesNotContain("rawToken", "activationCode", "/c/");
 
@@ -129,7 +129,7 @@ class OrderServiceTest {
         verify(emailSender).sendHtml(eq("buyer@example.com"), contains("is confirmed"),
                 contains("CL-"), contains("Aymen Ben Ali"));
         verify(emailSender).sendHtml(eq("buyer@example.com"), anyString(),
-                contains("77.00 TND"), contains("Need help? Reply to this email."));
+                contains("105.00 TND"), contains("Need help? Reply to this email."));
     }
 
     @Test
@@ -195,7 +195,7 @@ class OrderServiceTest {
         // No style sent (older clients): dark stickers.
         assertThat(orderCaptor.getValue().getStickerStyle()).isEqualTo(com.carlink.order.model.StickerStyle.DARK);
         assertThat(response.stickerStyle()).isEqualTo("DARK");
-        assertThat(response.totalAmount()).isEqualByComparingTo("27.00");
+        assertThat(response.totalAmount()).isEqualByComparingTo("36.00");
     }
 
     // ---------- summary ----------
@@ -211,7 +211,7 @@ class OrderServiceTest {
                 .governorate(Governorate.TUNIS)
                 .deliveryAddress("12 Rue de Carthage")
                 .status(OrderStatus.PLACED)
-                .totalAmount(new BigDecimal("20.00"))
+                .totalAmount(new BigDecimal("29.00"))
                 .currency("TND")
                 .createdAt(Instant.now())
                 .build();
@@ -220,9 +220,9 @@ class OrderServiceTest {
                 .order(order)
                 .stickerPackage(StickerPackage.SINGLE)
                 .quantity(1)
-                .unitPrice(new BigDecimal("20.00"))
+                .unitPrice(new BigDecimal("29.00"))
                 .stickersPerPack(1)
-                .subtotal(new BigDecimal("20.00"))
+                .subtotal(new BigDecimal("29.00"))
                 .build();
 
         when(orderRepository.findByReference("CL-ABC12345")).thenReturn(Optional.of(order));
@@ -233,7 +233,7 @@ class OrderServiceTest {
         assertThat(summary.reference()).isEqualTo("CL-ABC12345");
         assertThat(summary.stickerCount()).isEqualTo(1);
         assertThat(summary.status()).isEqualTo("PLACED");
-        assertThat(summary.totalAmount()).isEqualByComparingTo("20.00");
+        assertThat(summary.totalAmount()).isEqualByComparingTo("29.00");
         // No PII, no sticker tokens can leak through the summary.
         assertThat(summary.toString())
                 .doesNotContain("Aymen")

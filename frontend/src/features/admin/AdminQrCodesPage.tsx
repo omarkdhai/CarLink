@@ -221,7 +221,7 @@ export default function AdminQrCodesPage() {
               <div className="grid grid-cols-2 gap-3 text-sm">
                 <div className="min-w-0">
                   <p className="text-xs text-muted-fg">{t('admin.stickers.order')}</p>
-                  <p className="font-medium truncate">{s.order?.reference ?? '—'}</p>
+                  <p className="font-medium truncate">{s.order?.reference ?? '-'}</p>
                 </div>
                 <div className="min-w-0">
                   <p className="text-xs text-muted-fg">{t('admin.fleet.owner')}</p>
@@ -306,7 +306,7 @@ export default function AdminQrCodesPage() {
             <DetailSection icon={User} title={t('admin.fleet.owner')}>
               {selected.owner ? (
                 <div className="flex items-center gap-3 rounded-xl border border-border p-4">
-                  <Identity avatar={ownerName(selected.owner)} primary={ownerName(selected.owner) || '—'} secondary={selected.owner.email} />
+                  <Identity avatar={ownerName(selected.owner)} primary={ownerName(selected.owner) || '-'} secondary={selected.owner.email} />
                   <Badge tone={selected.owner.active ? 'success' : 'neutral'} className="ms-auto">
                     {selected.owner.active ? t('admin.active') : t('admin.inactive')}
                   </Badge>
@@ -345,7 +345,7 @@ export default function AdminQrCodesPage() {
         title={t('admin.stickers.deactivate')}
         description={t('admin.stickers.deactivateConfirm', {
           id: confirmDeactivate ? shortId(confirmDeactivate).slice(1) : '',
-          vehicle: confirmDeactivate?.vehicle ? vehicleTitle(confirmDeactivate.vehicle) : '—',
+          vehicle: confirmDeactivate?.vehicle ? vehicleTitle(confirmDeactivate.vehicle) : '-',
         })}
         confirmLabel={t('admin.stickers.deactivate')}
         tone="danger"
@@ -384,7 +384,7 @@ function Timeline({
             {i < steps.length - 1 && <span className="h-0.5 flex-1 bg-border" aria-hidden />}
           </div>
           <p className="text-xs font-medium text-heading">{s.label}</p>
-          <p className="text-xs text-muted-fg">{s.at ? format(s.at) : '—'}</p>
+          <p className="text-xs text-muted-fg">{s.at ? format(s.at) : '-'}</p>
         </li>
       ))}
     </ol>

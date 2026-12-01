@@ -120,12 +120,12 @@ export default function AdminAuditLogsPage() {
                     <Badge tone="neutral">{log.action}</Badge>
                   </td>
                   <td className="px-4 py-3 text-foreground">{log.entityType}</td>
-                  <td className="px-4 py-3 text-muted-fg">{log.actorEmail ?? '—'}</td>
+                  <td className="px-4 py-3 text-muted-fg">{log.actorEmail ?? '-'}</td>
                   <td className="px-4 py-3 text-muted-fg max-w-[280px]">
                     {log.details ? (
                       <code className="text-xs break-words whitespace-pre-wrap">{JSON.stringify(log.details)}</code>
                     ) : (
-                      <span className="text-muted-fg/60">—</span>
+                      <span className="text-muted-fg/60">-</span>
                     )}
                   </td>
                   <td className="px-4 py-3 text-muted-fg text-end whitespace-nowrap">{formatDateTime(log.createdAt)}</td>

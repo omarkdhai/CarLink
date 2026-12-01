@@ -127,7 +127,7 @@ export interface QrIssuedResponse {
 
 // ---------- Orders ----------
 
-/** Server-side pricing: SINGLE 20 TND / 1 sticker, DOUBLE 35 / 2, BUSINESS 350 / 20. */
+/** Sticker packs; prices are in lib/pricing.ts (and StickerPackage.java on the server). */
 export type StickerPackage = 'SINGLE' | 'DOUBLE' | 'BUSINESS'
 export const STICKER_PACKAGES: StickerPackage[] = ['SINGLE', 'DOUBLE', 'BUSINESS']
 

@@ -81,7 +81,7 @@ class MetaWhatsAppSenderTest {
     @Test
     void missingNoteIsADash() {
         server.expect(requestTo(URL))
-                .andExpect(jsonPath("$.template.components[0].parameters[1].text").value("—"))
+                .andExpect(jsonPath("$.template.components[0].parameters[1].text").value("-"))
                 .andRespond(withSuccess("{\"messages\":[{\"id\":\"wamid.X\"}]}", MediaType.APPLICATION_JSON));
 
         assertThat(sender.send(alert("  "))).isEqualTo(SendResult.accepted(WhatsAppMessageIds.fingerprint("wamid.X")));
