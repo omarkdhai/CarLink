@@ -19,5 +19,7 @@ public record AdminOrderView(
         Instant createdAt,
         List<OrderItemView> items,
         /** DARK or LIGHT: the design to print. */
-        String stickerStyle
+        String stickerStyle,
+        /** NEW or RENEWAL. */
+        String kind
 ) {}

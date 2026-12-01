@@ -18,16 +18,29 @@ public record StickerView(
         Instant boundAt,
         Instant deactivatedAt,
         VehicleResponse vehicle,
-        String orderReference
+        String orderReference,
+        /** End of the paid year; null before the first activation. */
+        Instant expiresAt,
+        /** When alerts stop if the sticker isn't renewed. */
+        Instant alertsUntil,
+        /** NONE, ACTIVE, DUE, GRACE or EXPIRED. */
+        String plan,
+        /** A renewal order is waiting to be delivered. */
+        boolean renewalPending
 ) {
 
-    public static StickerView from(Sticker sticker) {
+    public static StickerView from(Sticker sticker, com.carlink.renewal.service.PlanPolicy policy,
+                                   Instant now, boolean renewalPending) {
         return new StickerView(
                 sticker.getId(),
                 sticker.getStatus().name(),
                 sticker.getBoundAt(),
                 sticker.getDeactivatedAt(),
                 sticker.getVehicle() == null ? null : VehicleResponse.from(sticker.getVehicle()),
-                sticker.getOrder() == null ? null : sticker.getOrder().getReference());
+                sticker.getOrder() == null ? null : sticker.getOrder().getReference(),
+                sticker.getExpiresAt(),
+                policy.alertsUntil(sticker.getExpiresAt()),
+                policy.stateOf(sticker.getExpiresAt(), now).name(),
+                renewalPending);
     }
 }

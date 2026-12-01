@@ -9,6 +9,7 @@ import { ErrorState } from '@/components/shared/ErrorState'
 import { vehicleApi, vehicleQueryKeys } from '@/services/vehicleApi'
 import { useAccountStatus } from '@/features/account/useAccountStatus'
 import { ConversationRow, InlineEmpty, SectionCard, StatTile, VehicleAvatar } from '@/features/account/OwnerUI'
+import { RenewalNotice } from '@/features/stickers/RenewalNotice'
 import { cn } from '@/lib/cn'
 
 export default function DashboardPage() {
@@ -41,6 +42,8 @@ export default function DashboardPage() {
       />
 
       {error && <ErrorState message={t('errors.generic')} onRetry={() => { vehiclesQuery.refetch(); status.conversations.refetch() }} />}
+
+      <RenewalNotice stickers={status.stickers.data ?? []} />
 
       <div className="motion-stagger grid grid-cols-3 gap-3 sm:gap-4">
         <StatTile to="/vehicles" icon={Car} tone="bg-primary-soft text-primary" value={vehicles.length} label={t('dashboard.totalVehicles')} loading={loading} />

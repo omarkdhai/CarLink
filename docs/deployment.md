@@ -481,3 +481,27 @@ plainly what happened and what to do.
 
 **5. Learn.** A short note in `docs/progress.md`: timeline, cause, what changed,
 and any new alert or test that would have caught it earlier.
+
+## Yearly renewals
+
+- A sticker is paid for one year from its **first activation** (`stickers.expires_at`). Releasing
+  it and activating it again keeps the same date.
+- Owners can renew from 60 days before the end (`/stickers/renew`). A renewal is a cash on
+  delivery order of kind `RENEWAL`. It creates no sticker: the admin reprints the same QR code from
+  the order, then marks it **Delivered** once it is paid.
+- **Delivered is what adds the year.** Repeating it adds nothing, and moving the order out of
+  Delivered puts the old dates back. This is refused (`RENEWAL_SUPERSEDED`) if a sticker's date has
+  changed since. Every date change by a renewal is in `sticker_renewals`.
+- The new year starts when the current one ends. If alerts had already stopped, it starts on
+  delivery.
+- Alerts work for 30 days after the end, then the QR page only says the sticker must be renewed.
+  The 60 and 30 days are in `application.yml` (`carlink.renewal`). The site and the terms state
+  them too, so change them together.
+- Reminder e-mails (French and Arabic) go out daily at 09:00 Tunisia time: 30 and 7 days before,
+  at the end, and when alerts stop. There is one e-mail per owner and none while a renewal is on
+  its way. At most 150 go out per run and the rest the next day. Set
+  `RENEWAL_REMINDERS_ENABLED=false` to stop them (alerts still stop on time).
+- Prices are in `StickerPackage.java` and `RenewalPricing.java`, mirrored by the frontend's
+  `lib/pricing.ts`.
+- Vehicle QR codes without a sticker (`POST /api/v1/vehicles/{id}/qr`) never expire, so creating
+  them is off (`carlink.renewal.self-service-qr`).

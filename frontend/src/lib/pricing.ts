@@ -14,6 +14,17 @@ export const PACK_PRICES: Record<StickerPackage, { price: number; stickers: numb
 /** Flat delivery fee (TND), added once per order. */
 export const DELIVERY_FEE = 7
 
+/**
+ * Price of renewing this many stickers, without delivery: the cheapest mix of
+ * packs. Mirrors RenewalPricing.java.
+ */
+export function renewalPrice(count: number): number {
+  const { SINGLE, DOUBLE, BUSINESS } = PACK_PRICES
+  const rest = count % BUSINESS.stickers
+  const small = Math.floor(rest / 2) * DOUBLE.price + (rest % 2) * SINGLE.price
+  return Math.floor(count / BUSINESS.stickers) * BUSINESS.price + Math.min(small, BUSINESS.price)
+}
+
 /** What the pack's stickers would cost if each were bought as a single. */
 export function singlesPrice(pkg: StickerPackage) {
   return PACK_PRICES.SINGLE.price * PACK_PRICES[pkg].stickers

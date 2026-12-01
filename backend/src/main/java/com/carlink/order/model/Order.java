@@ -67,6 +67,15 @@ public class Order {
     @Builder.Default
     private StickerStyle stickerStyle = StickerStyle.DARK;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 10)
+    @Builder.Default
+    private OrderKind kind = OrderKind.NEW;
+
+    /** The account that placed a renewal; null for guest orders. */
+    @Column(name = "account_id")
+    private UUID accountId;
+
     @Column(name = "total_amount", nullable = false, precision = 10, scale = 2)
     private BigDecimal totalAmount;
 

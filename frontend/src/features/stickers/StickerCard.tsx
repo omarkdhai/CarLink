@@ -2,9 +2,9 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Calendar, Hash, Power, ScanLine } from 'lucide-react'
+import { Calendar, CalendarClock, Hash, Power, RefreshCw, ScanLine } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
-import { Button } from '@/components/ui/Button'
+import { Button, buttonClasses } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { PlateChip } from '@/components/shared/PlateChip'
 import { VehicleAvatar } from '@/features/account/OwnerUI'
@@ -12,6 +12,7 @@ import { stickerApi, stickerQueryKeys } from '@/services/stickerApi'
 import { http } from '@/services/apiClient'
 import { formatDate } from '@/lib/format'
 import type { StickerStatus, StickerView } from '@/types'
+import { canRenew } from './plan'
 
 const STATUS_TONE: Record<StickerStatus, 'success' | 'warning' | 'neutral'> = {
   BOUND: 'success',
@@ -66,9 +67,13 @@ export function StickerCard({ sticker, onMessage }: { sticker: StickerView; onMe
               <h3 className="font-bold text-heading truncate leading-snug">
                 {v ? v.nickname ?? t('stickers.unnamed') : t('stickers.notLinked')}
               </h3>
-              <Badge tone={STATUS_TONE[sticker.status]} className="shrink-0">
-                {t(`stickers.status.${sticker.status}`)}
-              </Badge>
+              {sticker.status === 'BOUND' && (sticker.plan === 'GRACE' || sticker.plan === 'EXPIRED') ? (
+                <Badge tone="warning" className="shrink-0">{t(`renewal.badge.${sticker.plan}`)}</Badge>
+              ) : (
+                <Badge tone={STATUS_TONE[sticker.status]} className="shrink-0">
+                  {t(`stickers.status.${sticker.status}`)}
+                </Badge>
+              )}
             </div>
             {v && (
               <p className="text-sm text-muted-fg mt-1 truncate">
@@ -96,6 +101,15 @@ export function StickerCard({ sticker, onMessage }: { sticker: StickerView; onMe
               <dd className="font-medium text-foreground">{formatDate(dated.at)}</dd>
             </div>
           )}
+          {sticker.status === 'BOUND' && sticker.expiresAt && (
+            <div className="flex items-center justify-between gap-3">
+              <dt className="text-muted-fg inline-flex items-center gap-1.5">
+                <CalendarClock className="h-4 w-4" aria-hidden />
+                {t('renewal.validUntil')}
+              </dt>
+              <dd className="font-medium text-foreground">{formatDate(sticker.expiresAt)}</dd>
+            </div>
+          )}
           {sticker.orderReference && (
             <div className="flex items-center justify-between gap-3">
               <dt className="text-muted-fg inline-flex items-center gap-1.5">
@@ -106,6 +120,20 @@ export function StickerCard({ sticker, onMessage }: { sticker: StickerView; onMe
             </div>
           )}
         </dl>
+
+        {sticker.renewalPending ? (
+          <p className="mt-4 rounded-xl bg-primary-soft px-3 py-2.5 text-sm font-medium text-primary">{t('renewal.pending')}</p>
+        ) : (
+          canRenew(sticker) && (
+            <Link
+              to={`/stickers/renew?sticker=${sticker.id}`}
+              className={buttonClasses({ size: 'sm', variant: sticker.plan === 'DUE' ? 'outline' : 'primary' }) + ' mt-4 w-full'}
+            >
+              <RefreshCw className="h-4 w-4" aria-hidden />
+              {t('renewal.cta')}
+            </Link>
+          )
+        )}
       </div>
 
       {(sticker.status === 'BOUND' || v) && (
