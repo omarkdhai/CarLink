@@ -40,7 +40,7 @@ class ContactFormServiceTest {
         ArgumentCaptor<String> text = ArgumentCaptor.forClass(String.class);
         verify(emailSender).send(to.capture(), subject.capture(), text.capture());
 
-        assertThat(to.getValue()).isEqualTo("hello@carlink.app");
+        assertThat(to.getValue()).isEqualTo("hello@carlink.contact");
         assertThat(subject.getValue()).isEqualTo("[CarLink] Partnership");
         assertThat(text.getValue())
                 .contains("Jane")

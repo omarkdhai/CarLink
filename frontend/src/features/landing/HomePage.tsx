@@ -26,7 +26,7 @@ import {
 import { buttonClasses } from '@/components/ui/Button'
 import { useMagnetic } from '@/hooks/useMagnetic'
 import { canAnimate, gsap, MQ, useGSAP } from '@/lib/gsap'
-import heroImage from '@/assets/carlink-windshield-real.png'
+import heroImage from '@/assets/carlink-windshield-real.webp'
 import { StickerStyles } from './StickerStyles'
 import { HowPhone, HOW_STEP_MS } from './HowPhone'
 import { PACK_PRICES } from '@/lib/pricing'
