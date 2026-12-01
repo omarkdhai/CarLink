@@ -283,6 +283,9 @@ export default function AdminQrCodesPage() {
               steps={[
                 { label: t('admin.stickers.created'), at: selected.createdAt, done: true },
                 { label: t('admin.stickers.linked'), at: selected.boundAt, done: Boolean(selected.boundAt) },
+                ...(selected.expiresAt
+                  ? [{ label: t('renewal.validUntil'), at: selected.expiresAt, done: new Date(selected.expiresAt) <= new Date() }]
+                  : []),
                 ...(selected.deactivatedAt
                   ? [{ label: t('stickers.deactivatedAt'), at: selected.deactivatedAt, done: true, danger: true }]
                   : []),

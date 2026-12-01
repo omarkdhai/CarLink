@@ -227,6 +227,9 @@ export interface OrderSummaryResponse {
   createdAt: ISOInstant
 }
 
+/** RENEWAL adds a year to existing stickers (reprinted with the same QR code). */
+export type OrderKind = 'NEW' | 'RENEWAL'
+
 /** One purchase in the signed-in owner's history (no buyer PII, no tokens). */
 export interface MyOrderResponse {
   reference: string
@@ -239,6 +242,7 @@ export interface MyOrderResponse {
   /** How many of this order's stickers this account has activated. */
   activatedCount: number
   stickerStyle: StickerStyle
+  kind: OrderKind
 }
 
 // ---------- Stickers ----------
@@ -273,6 +277,27 @@ export interface StickerView {
   /** The owner's own car — absent when the sticker isn't bound. */
   vehicle: VehicleResponse | null
   orderReference: string | null
+  /** End of the paid year; null before the first activation. */
+  expiresAt: ISOInstant | null
+  /** When alerts stop if the sticker isn't renewed. */
+  alertsUntil: ISOInstant | null
+  plan: PlanState
+  /** A renewal order is waiting to be delivered. */
+  renewalPending: boolean
+}
+
+/** GRACE: the year is over but alerts still work. EXPIRED: alerts are off. */
+export type PlanState = 'NONE' | 'ACTIVE' | 'DUE' | 'GRACE' | 'EXPIRED'
+
+/** Renew the signed-in owner's stickers; the price and e-mail come from the server. */
+export interface RenewalRequest {
+  stickerIds: UUID[]
+  customerName: string
+  mobile: string
+  governorate: Governorate
+  deliveryAddress: string
+  deliveryNotes?: string
+  stickerStyle: StickerStyle
 }
 
 // ---------- Public / contact ----------
@@ -280,7 +305,7 @@ export interface StickerView {
 export type ContactChannel = 'SMS' | 'WHATSAPP'
 
 /** Lifecycle state of the resolved token (physical sticker or legacy QR). */
-export type QrPublicState = 'BOUND' | 'UNBOUND' | 'DEACTIVATED'
+export type QrPublicState = 'BOUND' | 'UNBOUND' | 'DEACTIVATED' | 'EXPIRED'
 
 export interface QrPublicView {
   state: QrPublicState
@@ -397,6 +422,7 @@ export interface AdminOrderView {
   createdAt: ISOInstant
   items: OrderItemResponse[]
   stickerStyle: StickerStyle
+  kind: OrderKind
 }
 
 export interface AdminContactView {
@@ -521,6 +547,7 @@ export interface AdminStickerView {
   createdAt: ISOInstant
   boundAt: ISOInstant | null
   deactivatedAt: ISOInstant | null
+  expiresAt: ISOInstant | null
   order: {
     reference: string
     customerName: string

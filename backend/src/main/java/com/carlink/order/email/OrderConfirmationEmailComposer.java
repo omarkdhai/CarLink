@@ -25,6 +25,9 @@ public class OrderConfirmationEmailComposer {
             DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.ENGLISH)
                     .withZone(ZoneId.of("Africa/Tunis"));
 
+    private static final String RENEWAL_NOTE = "Your new sticker has the same QR code, so there is nothing to "
+            + "activate. The extra year is added when it is delivered and paid.";
+
     private static final String INK = "#0f172a";
     private static final String SOFT = "#64748b";
     private static final String BORDER = "#e2e8f0";
@@ -32,8 +35,9 @@ public class OrderConfirmationEmailComposer {
     public EmailContent compose(Order order, List<OrderItem> items) {
         String reference = order.getReference();
         String name = order.getCustomerName();
-        String subject = "Your CarLink order " + reference + " is confirmed";
-        String preheader = "Order " + reference + " is confirmed. Here are your details and delivery information.";
+        boolean renewal = order.getKind() == com.carlink.order.model.OrderKind.RENEWAL;
+        String subject = "Your CarLink " + (renewal ? "renewal " : "order ") + reference + " is confirmed";
+        String preheader = (renewal ? "Renewal " : "Order ") + reference + " is confirmed. Here are your details and delivery information.";
 
         BigDecimal itemsSubtotal = items.stream()
                 .map(OrderItem::getSubtotal)
@@ -44,7 +48,9 @@ public class OrderConfirmationEmailComposer {
                 .replace("{{PREHEADER}}", escape(preheader))
                 .replace("{{NAME}}", escape(name))
                 .replace("{{REFERENCE}}", escape(reference))
-                .replace("{{DATE}}", escape(DATE_FORMAT.format(order.getCreatedAt())))
+                .replace("{{DATE}}", escape(DATE_FORMAT.format(order.getCreatedAt()))
+                        + (renewal ? "<br><strong>" + escape(RENEWAL_NOTE) + "</strong>" : ""))
+                .replace("{{HEADING}}", renewal ? "Your renewal is confirmed!" : "Your order is confirmed!")
                 .replace("{{ITEMS}}", itemRows(items, order.getCurrency(), order.getStickerStyle()))
                 .replace("{{SUBTOTAL}}", money(itemsSubtotal, order.getCurrency()))
                 .replace("{{DELIVERY}}", money(delivery, order.getCurrency()))
@@ -171,7 +177,7 @@ public class OrderConfirmationEmailComposer {
                                   <td align="center" valign="middle" width="64" height="64" style="width:64px;height:64px;background:#ecfdf5;border-radius:32px;font-family:Arial,sans-serif;font-size:30px;line-height:64px;color:#059669;">&#10003;</td>
                                 </tr>
                               </table>
-                              <h1 class="cl-title cl-display" style="margin:20px 0 0;font-size:30px;line-height:36px;font-weight:800;letter-spacing:-.025em;color:#0f172a;">Your order is confirmed!</h1>
+                              <h1 class="cl-title cl-display" style="margin:20px 0 0;font-size:30px;line-height:36px;font-weight:800;letter-spacing:-.025em;color:#0f172a;">{{HEADING}}</h1>
                               <p style="margin:14px 0 0;font-family:'Segoe UI',Arial,sans-serif;font-size:16px;line-height:26px;color:#475569;">Thanks, <strong style="color:#0f172a;">{{NAME}}</strong>. We&#8217;ve received your order and will contact you soon to arrange delivery.</p>
                             </td>
                           </tr>
@@ -258,11 +264,15 @@ public class OrderConfirmationEmailComposer {
                                    BigDecimal itemsSubtotal, BigDecimal delivery) {
         String currency = order.getCurrency();
         StringBuilder text = new StringBuilder();
-        text.append("Your order is confirmed!\n\n");
+        boolean renewal = order.getKind() == com.carlink.order.model.OrderKind.RENEWAL;
+        text.append(renewal ? "Your renewal is confirmed!\n\n" : "Your order is confirmed!\n\n");
         text.append("Thanks, ").append(order.getCustomerName())
                 .append(". We've received your order and will contact you soon to arrange delivery.\n\n");
         text.append("Order: ").append(order.getReference()).append('\n');
         text.append("Placed on ").append(DATE_FORMAT.format(order.getCreatedAt())).append("\n\n");
+        if (renewal) {
+            text.append(RENEWAL_NOTE).append("\n\n");
+        }
 
         text.append("ORDER DETAILS\n");
         for (OrderItem item : items) {

@@ -31,12 +31,18 @@ import java.util.UUID;
 public class QrController {
 
     private final QrService qrService;
+    private final com.carlink.renewal.config.RenewalProperties renewalProperties;
 
     @PostMapping
     @Operation(summary = "Generate (or regenerate) the vehicle's QR code. "
             + "The raw token is returned exactly once; the previous QR is deactivated.")
     public QrIssuedResponse issue(@AuthenticationPrincipal UserPrincipal principal,
                                   @PathVariable UUID vehicleId) {
+        if (!renewalProperties.isSelfServiceQr()) {
+            // These codes never expire: they would get around the yearly plan.
+            throw new com.carlink.common.exception.ForbiddenException(
+                    "QR codes come with a CarLink sticker.");
+        }
         return qrService.issue(requireId(principal), vehicleId);
     }
 

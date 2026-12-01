@@ -99,7 +99,7 @@ const problems = [
   { icon: Baby, title: 'landing.problem6Title', text: 'landing.problem6Text' },
 ] as const
 
-const faqs = ['faq1', 'faq2', 'faq3', 'faq4', 'faq5'] as const
+const faqs = ['faq1', 'faq2', 'faq3', 'faq4', 'faq6', 'faq5'] as const
 
 /** "How it works" steps — each one drives a state of the phone mockup. */
 const howSteps = [

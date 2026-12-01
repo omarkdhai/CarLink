@@ -75,6 +75,7 @@ public class PublicQrService {
     private final DeliveryStatusService deliveryStatusService;
     private final TransactionTemplate transactionTemplate;
     private final NoteSpamFilter noteSpamFilter;
+    private final com.carlink.renewal.service.PlanPolicy planPolicy;
 
     /** Status checks while the visitor waits: every ~2 s for ~20 s, per hashed IP. */
     static final int STATUS_CHECKS_PER_MINUTE = 40;
@@ -126,7 +127,8 @@ public class PublicQrService {
             Optional<Sticker> sticker = stickerRepository.findByTokenHash(tokenHash);
             if (sticker.isPresent()) {
                 Sticker s = sticker.get();
-                if (s.getStatus() != StickerStatus.BOUND || s.getVehicle() == null) {
+                if (s.getStatus() != StickerStatus.BOUND || s.getVehicle() == null
+                        || !planPolicy.alertsOn(s.getExpiresAt(), java.time.Instant.now())) {
                     throw new NotFoundException("QR code not found");
                 }
                 return save(s.getVehicle(), request, rawToken, clientIp);
@@ -231,6 +233,11 @@ public class PublicQrService {
 
     private QrPublicView viewFromSticker(Sticker sticker) {
         StickerStatus status = sticker.getStatus();
+        if (status == StickerStatus.BOUND
+                && !planPolicy.alertsOn(sticker.getExpiresAt(), java.time.Instant.now())) {
+            // The plan ended: nothing about the car or its owner is shown.
+            return new QrPublicView("EXPIRED", null, List.of(), Map.of());
+        }
         if (status == StickerStatus.BOUND && sticker.getVehicle() != null) {
             Vehicle v = sticker.getVehicle();
             return new QrPublicView(

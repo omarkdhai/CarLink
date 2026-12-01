@@ -102,7 +102,7 @@ chmod 600 .env.prod
 cannot be read back, and it must not live only on the server or only inside the backups.
 
 ### 5.5 Release and start (10 minutes)
-On your PC: `git tag v1.0.1 && git push origin v1.0.1` → wait for the green "Release" run on GitHub.
+On your PC: `git tag v1.1.0 && git push origin v1.1.0` → wait for the green "Release" run on GitHub.
 In GitHub → Packages, set `carlink-backend` and `carlink-frontend` to **public** (once).
 
 On the server:
@@ -128,7 +128,7 @@ docker compose -f docker-compose.prod.yml --env-file .env.prod ps     # all "hea
 
 | Task | How |
 |---|---|
-| Release an update | Merge to `master` → `git tag v1.0.2 && git push origin v1.0.2` → on the server set `CARLINK_VERSION=1.0.2` in `.env.prod`, then `git pull`, `pull --ignore-buildable`, `up -d --no-build` |
+| Release an update | Merge to `master` → `git tag v1.1.1 && git push origin v1.1.1` → on the server set `CARLINK_VERSION=1.1.1` in `.env.prod`, then `git pull`, `pull --ignore-buildable`, `up -d --no-build` |
 | Roll back | Set `CARLINK_VERSION` back to the previous version, `pull`, `up -d --no-build` (if the update changed the database, restore the dump taken before it — [deployment.md §8–9](deployment.md)) |
 | Look at errors | `docker compose -f docker-compose.prod.yml logs --tail 200 backend` |
 | Server updates | Automatic (unattended-upgrades); reboot from the Hetzner console once a month |

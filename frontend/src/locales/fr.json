@@ -925,7 +925,8 @@
         "openFull": "Ouvrir en taille réelle"
       },
       "styleDark": "Design sombre",
-      "styleLight": "Design clair"
+      "styleLight": "Design clair",
+      "renewalHint": "Réimprimez les stickers ci-dessous. Ils gardent le même QR code. Marquez la commande comme livrée seulement une fois payée : cela ajoute un an à chaque sticker."
     },
     "contacts": {
       "subtitle": "Messages reçus via le formulaire de contact",
@@ -1061,8 +1062,8 @@
     "faq3A": "Jamais. Votre numéro et vos informations restent totalement masqués. Chaque message passe par CarLink sans révéler votre identité.",
     "faq4Q": "Combien ça coûte ?",
     "faq4A": "Les formules commencent à {{price}} TND pour un véhicule, avec des packs pour plusieurs véhicules et pour les entreprises. Voir la page Tarifs.",
-    "faq5Q": "Puis-je régénérer ou désactiver mon QR code ?",
-    "faq5A": "Oui, à tout moment. Vous gardez le contrôle total de vos QR codes et pouvez les régénérer ou les désactiver depuis votre tableau de bord.",
+    "faq5Q": "Puis-je désactiver mon sticker ?",
+    "faq5A": "Oui, à tout moment. Libérez-le depuis votre compte et personne ne pourra plus vous envoyer d'alerte avec. Vous pourrez le réactiver plus tard avec son code, et il garde la même date de fin.",
     "footerTagline": "Le contact QR entre automobilistes.",
     "legalPrivacyTitle": "Politique de confidentialité et de sécurité",
     "legalPrivacySubtitle": "Comment CarLink protège vos données et votre vie privée.",
@@ -1102,7 +1103,7 @@
     "legalPrivacySection11Text": "Nous pouvons mettre à jour cette politique pour refléter des changements du Service, de la loi ou de nos pratiques de sécurité. Nous actualiserons la date ci-dessus et, en cas de changement important, publierons un avis supplémentaire dans le tableau de bord ou par e-mail. Vos questions sur cette politique ou vos données peuvent être envoyées à hello@carlink.app.",
     "legalTermsTitle": "Conditions d'utilisation",
     "legalTermsSubtitle": "Les règles qui s'appliquent quand vous utilisez CarLink.",
-    "legalTermsUpdated": "Dernière mise à jour : 19 octobre 2026",
+    "legalTermsUpdated": "Dernière mise à jour : décembre 2026",
     "legalTermsSection1Title": "Consentement et admissibilité",
     "legalTermsSection1Text": "Les présentes conditions constituent un accord entre vous et CarLink (« nous », « notre »). En créant un compte, en activant un sticker, en scannant un code QR ou en utilisant le site, le tableau de bord, les alertes ou les services associés (le « Service »), vous acceptez ces conditions, notre Politique de confidentialité et notre Politique de communication. Si vous n'acceptez pas, n'utilisez pas le Service.",
     "legalTermsSection1Text2": "Vous devez être juridiquement capable de conclure cet accord. Si vous utilisez le Service pour une autre personne ou entité, vous confirmez avoir le pouvoir de l'engager aux présentes.",
@@ -1119,7 +1120,7 @@
     "legalTermsSection4Item3": "tenter de découvrir les coordonnées privées du propriétaire d'un objet, contourner les limites, sonder la sécurité sans autorisation, collecter des données automatiquement ou perturber le Service.",
     "legalTermsSection4Item4": "enregistrer un objet, un véhicule, un sticker ou un numéro de contact que vous n'êtes pas autorisé à utiliser.",
     "legalTermsSection5Title": "Formules, prix et renouvellement",
-    "legalTermsSection5Text": "Les formules, prix, fonctionnalités, conditions de renouvellement et taxes sont affichés avant votre abonnement ou votre renouvellement, et les limites d'alertes restent soumises aux règles d'utilisation équitable ci-dessus. Sauf mention claire contraire sur la page de paiement ou dans l'offre, la création d'un seul compte n'autorise aucun prélèvement automatique. Les conditions de paiement, d'annulation, de remboursement ou de renouvellement présentées au moment de l'achat font partie des présentes, avec tout droit impératif du consommateur.",
+    "legalTermsSection5Text": "Les formules, prix, fonctionnalités, conditions de renouvellement et taxes sont affichés avant votre abonnement ou votre renouvellement, et les limites d'alertes restent soumises aux règles d'utilisation équitable ci-dessus. Sauf mention claire contraire sur la page de paiement ou dans l'offre, la création d'un seul compte n'autorise aucun prélèvement automatique. Les conditions de paiement, d'annulation, de remboursement ou de renouvellement présentées au moment de l'achat font partie des présentes, avec tout droit impératif du consommateur. Chaque sticker est couvert pendant un an à partir de sa première activation ; le libérer ou le réactiver ne change pas sa date de fin. Il peut être renouvelé dès 60 jours avant cette date. Le renouvellement n'est jamais automatique : il s'agit d'une commande payée à la livraison, et la nouvelle année est ajoutée une fois la commande livrée et payée. Sans renouvellement, les alertes continuent pendant 30 jours après la date de fin, puis s'arrêtent jusqu'au renouvellement du sticker.",
     "legalTermsSection6Title": "Propriété intellectuelle",
     "legalTermsSection6Text": "CarLink, son logiciel, ses designs, ses textes, ses marques et son contenu original sont protégés par les lois sur la propriété intellectuelle. Nous vous accordons un droit limité, révocable, non exclusif et non transférable d'utiliser le Service à sa fin prévue. Vous conservez les droits sur le contenu que vous soumettez et nous autorisez à l'héberger, le traiter et le transmettre dans la mesure nécessaire au fonctionnement, à la sécurité et à l'amélioration du Service.",
     "legalTermsSection7Title": "Suspension et résiliation",
@@ -1233,7 +1234,9 @@
     "howPhoneOpen": "Ouvrir CarLink",
     "reachWhatsappName": "Message WhatsApp",
     "reachWhatsappSignal": "Avec connexion internet",
-    "reachWhatsappText": "La même alerte arrive sur WhatsApp. Vous pouvez la désactiver dans votre profil."
+    "reachWhatsappText": "La même alerte arrive sur WhatsApp. Vous pouvez la désactiver dans votre profil.",
+    "faq6Q": "Que se passe-t-il après un an ?",
+    "faq6A": "Nous vous prévenons par e-mail avant la fin de votre année, et vous pouvez renouveler dès 60 jours avant. Vous payez à la livraison et recevez un sticker neuf avec le même QR code. Sans renouvellement, vos alertes fonctionnent encore 30 jours, puis s'arrêtent jusqu'au renouvellement."
   },
   "footer": {
     "pagesTitle": "Pages",
@@ -1314,7 +1317,10 @@
     "loginSlowedDown": "Trop de tentatives échouées sur ce compte. Patientez 30 secondes puis réessayez.",
     "orderLimitReached": "Cette adresse e-mail ou ce numéro a atteint la limite de commandes du jour. Contactez-nous s’il vous faut plus d’autocollants.",
     "noteOffTopic": "Votre note ne semble pas concerner ce véhicule. Modifiez-la.",
-    "noteRequired": "Veuillez décrire le problème dans la note."
+    "noteRequired": "Veuillez décrire le problème dans la note.",
+    "renewalPending": "Le renouvellement de l'un de ces stickers est déjà en route.",
+    "renewalTooEarly": "L'un de ces stickers ne peut pas encore être renouvelé.",
+    "renewalSuperseded": "Ce renouvellement ne peut pas être annulé, car la date de fin du sticker a changé depuis."
   },
   "validation": {
     "email": "Adresse e-mail invalide",
@@ -1375,5 +1381,42 @@
     "redirecting": "Redirection vers la connexion…",
     "verifiedText": "Merci ! Votre compte est maintenant entièrement sécurisé.",
     "passwordsMismatch": "Les mots de passe ne correspondent pas"
+  },
+  "renewal": {
+    "title": "Renouveler vos stickers",
+    "subtitle": "Une année d'alertes en plus. Vous payez à la livraison, et rien n'est prélevé automatiquement.",
+    "cta": "Renouveler",
+    "choose": "Stickers à renouveler",
+    "validUntil": "Valable jusqu'au",
+    "sameQr": "Vous recevez un sticker neuf avec le même QR code, donc rien à activer. Collez-le sur l'ancien.",
+    "payHint": "Vous payez à la réception de vos stickers, et la nouvelle année est ajoutée à ce moment-là. Si vous renouvelez avant l'arrêt des alertes, elle commence à la fin de l'année en cours : vous ne perdez aucun jour.",
+    "confirm": "Confirmer le renouvellement",
+    "nothingDue": "Rien à renouveler",
+    "nothingDueHint": "Vous pouvez renouveler un sticker dès 60 jours avant la fin de son année, sauf si un renouvellement est déjà en route.",
+    "placedTitle": "Renouvellement commandé",
+    "placedHint": "Nous vous contacterons pour la livraison. La nouvelle année est ajoutée une fois vos stickers livrés et payés.",
+    "pending": "Renouvellement en route",
+    "orderPlaced": "La nouvelle année sera ajoutée à la livraison de cette commande.",
+    "orderDelivered": "Une année a été ajoutée à ces stickers.",
+    "line": {
+      "DUE": "Valable jusqu'au {{end}}",
+      "GRACE": "Terminé le {{end}}. Les alertes fonctionnent jusqu'au {{alerts}}.",
+      "EXPIRED": "Alertes arrêtées depuis le {{alerts}}"
+    },
+    "notice": {
+      "DUE": "C'est le moment de renouveler",
+      "GRACE": "Renouvelez vite pour garder vos alertes",
+      "EXPIRED": "Alertes arrêtées jusqu'au renouvellement"
+    },
+    "badge": {
+      "GRACE": "Année terminée",
+      "EXPIRED": "Alertes arrêtées",
+      "RENEWAL": "Renouvellement"
+    },
+    "scanTitle": "Ce sticker doit être renouvelé",
+    "scanHint": "Ce sticker ne permet pas d'envoyer d'alerte pour le moment. En cas d'urgence, appelez les services de secours. Si c'est votre sticker, renouvelez-le pour réactiver les alertes.",
+    "scanCta": "C'est mon sticker",
+    "count_one": "{{count}} sticker, 1 an",
+    "count_other": "{{count}} stickers, 1 an"
   }
 }
