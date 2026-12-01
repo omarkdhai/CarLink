@@ -31,8 +31,11 @@ const CARD_FILL = { x: 220, y: 938, size: 977.5 }
 const LOGO = { x: 619, y: 1337, size: 180 }
 /** Modules are left out within this half-width of the centre (symbol + breathing room). */
 const LOGO_CLEAR_HALF = 136
-/** Printed link, bottom right of the blue footer. */
-const LINK = { x: 879, maxWidth: 515, capHeight: 49, baselines: [2323, 2386, 2448] }
+/**
+ * Printed link, bottom right of the footer. maxWidth keeps it 60 px (2.5 mm)
+ * from the edge, so cutting cannot clip it.
+ */
+const LINK = { x: 879, maxWidth: 478, capHeight: 49, baselines: [2323, 2386, 2448] }
 const LINK_FILL = { x: 860, y: 2245, w: 540, h: 230 }
 
 const templates = new Map<StickerStyle, Promise<HTMLImageElement>>()
@@ -106,7 +109,7 @@ function drawQr(ctx: CanvasRenderingContext2D, img: HTMLImageElement, url: strin
   ctx.drawImage(img, LOGO.x, LOGO.y, LOGO.size, LOGO.size, LOGO.x, LOGO.y, LOGO.size, LOGO.size)
 }
 
-/** "carlink.com/c/" + the token over two lines, as printed on the design. */
+/** "carlink.contact/c/" + the token over two lines, as printed on the design. */
 function linkLines(url: string): string[] {
   const u = new URL(url)
   const token = u.pathname.replace(/^\/c\//, '')
@@ -125,9 +128,13 @@ function drawLink(ctx: CanvasRenderingContext2D, url: string, theme: (typeof THE
   const capAt100 = ctx.measureText('Z').actualBoundingBoxAscent || 70
   let size = (100 * LINK.capHeight) / capAt100
   ctx.font = `700 ${size}px ${family}`
-  const widest = Math.max(...lines.map((l) => ctx.measureText(l).width))
-  if (widest > LINK.maxWidth) size *= LINK.maxWidth / widest
-  ctx.font = `700 ${size}px ${family}`
+  // The font's letters get relatively wider at smaller sizes (optical sizing),
+  // so measure again after each step until every line really fits.
+  const widest = () => Math.max(...lines.map((l) => ctx.measureText(l).width))
+  for (let w = widest(); w > LINK.maxWidth && size > 20; w = widest()) {
+    size = Math.min(size - 0.25, (size * LINK.maxWidth) / w)
+    ctx.font = `700 ${size}px ${family}`
+  }
   ctx.textBaseline = 'alphabetic'
   ctx.textAlign = 'left'
   lines.forEach((line, i) => {
