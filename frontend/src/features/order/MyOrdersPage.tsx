@@ -48,6 +48,7 @@ function SummaryTile({ icon: Icon, tone, value, suffix, label }: {
 function OrderCard({ order }: { order: MyOrderResponse }) {
   const { t } = useTranslation()
   const cancelled = order.status === 'CANCELLED'
+  const renewal = order.kind === 'RENEWAL'
   const remaining = Math.max(order.stickerCount - order.activatedCount, 0)
   const progress = order.stickerCount > 0 ? Math.min(order.activatedCount / order.stickerCount, 1) : 0
 
@@ -63,9 +64,10 @@ function OrderCard({ order }: { order: MyOrderResponse }) {
               <h3 className="font-bold text-heading leading-snug font-mono tracking-wide" dir="ltr">
                 {order.reference}
               </h3>
-              <Badge tone={STATUS_TONE[order.status]} className="shrink-0">
-                {t(`orders.status.${order.status}`)}
-              </Badge>
+              <span className="flex shrink-0 flex-wrap gap-1.5">
+                {renewal && <Badge tone="neutral">{t('renewal.badge.RENEWAL')}</Badge>}
+                <Badge tone={STATUS_TONE[order.status]}>{t(`orders.status.${order.status}`)}</Badge>
+              </span>
             </div>
             <p className="text-sm text-muted-fg mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
               <span className="inline-flex items-center gap-1.5">
@@ -106,6 +108,10 @@ function OrderCard({ order }: { order: MyOrderResponse }) {
         <div className="min-w-0 flex-1">
           {cancelled ? (
             <p className="text-sm text-muted-fg">{t('orders.cancelledHint')}</p>
+          ) : renewal ? (
+            <p className="text-sm text-muted-fg">
+              {t(order.status === 'DELIVERED' ? 'renewal.orderDelivered' : 'renewal.orderPlaced')}
+            </p>
           ) : (
             <>
               <div className="flex items-center justify-between gap-3 text-sm">
@@ -134,7 +140,7 @@ function OrderCard({ order }: { order: MyOrderResponse }) {
               {order.totalAmount} {order.currency}
             </span>
           </span>
-          {!cancelled && remaining > 0 && (
+          {!cancelled && !renewal && remaining > 0 && (
             <Link to="/stickers" className={buttonClasses({ variant: 'outline', size: 'sm' })}>
               <KeyRound className="h-4 w-4" aria-hidden />
               {t('orders.activateCta')}
@@ -158,7 +164,7 @@ export default function MyOrdersPage() {
   const mine = useQuery({ queryKey: orderQueryKeys.mine, queryFn: () => orderApi.listMine() })
   const orders = mine.data ?? []
   const counted = orders.filter((o) => o.status !== 'CANCELLED')
-  const stickers = counted.reduce((n, o) => n + o.stickerCount, 0)
+  const stickers = counted.reduce((n, o) => n + (o.kind === 'RENEWAL' ? 0 : o.stickerCount), 0)
   const spent = counted.reduce((n, o) => n + Number(o.totalAmount), 0)
 
   const orderLink = (variant: 'primary' | 'outline') => (

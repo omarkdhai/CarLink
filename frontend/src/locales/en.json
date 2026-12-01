@@ -905,7 +905,8 @@
         "openFull": "Open full size"
       },
       "styleDark": "Dark design",
-      "styleLight": "Light design"
+      "styleLight": "Light design",
+      "renewalHint": "Reprint the stickers below. They keep the same QR code. Mark the order as delivered only once it is paid: that adds one year to each sticker."
     },
     "contacts": {
       "subtitle": "Messages sent through the contact form",
@@ -1041,8 +1042,8 @@
     "faq3A": "Never. Your number and personal details stay completely hidden. Every message is routed through CarLink without revealing your identity.",
     "faq4Q": "How much does it cost?",
     "faq4A": "Plans start at {{price}} TND for a single vehicle, with packages for multiple vehicles and businesses. See the Pricing page for details.",
-    "faq5Q": "Can I regenerate or deactivate my QR code?",
-    "faq5A": "Yes, anytime. You keep full control of your QR codes and can regenerate or deactivate them directly from your dashboard.",
+    "faq5Q": "Can I turn off my sticker?",
+    "faq5A": "Yes, anytime. Release it from your account and nobody can send you alerts with it. You can activate it again later with its code, and it keeps the same end date.",
     "footerTagline": "QR contact between drivers.",
     "legalPrivacyTitle": "Privacy & Security Policy",
     "legalPrivacySubtitle": "How CarLink protects your data and your privacy.",
@@ -1082,7 +1083,7 @@
     "legalPrivacySection11Text": "We may update this policy to reflect changes to the Service, the law or our security practices. We will update the date above and, for material changes, give additional notice in the dashboard or by email. Questions about this policy or your data can be sent to hello@carlink.app.",
     "legalTermsTitle": "Terms of Use",
     "legalTermsSubtitle": "The rules that apply when you use CarLink.",
-    "legalTermsUpdated": "Last updated: 19 October 2026",
+    "legalTermsUpdated": "Last updated: December 2026",
     "legalTermsSection1Title": "Consent and eligibility",
     "legalTermsSection1Text": "These terms are an agreement between you and CarLink (\"we\", \"us\" or \"our\"). By creating an account, activating a sticker, scanning a QR code, or using the website, dashboard, alerts, or related services (the \"Service\"), you agree to these terms, our Privacy Policy and our Communication Policy. If you do not agree, do not use the Service.",
     "legalTermsSection1Text2": "You must be legally capable of entering into this agreement. If you use the Service for another person or entity, you confirm that you have the authority to bind them to these terms.",
@@ -1099,7 +1100,7 @@
     "legalTermsSection4Item3": "attempt to discover the private contact details of an item's owner, bypass limits, probe security without authorization, collect data automatically, or disrupt the Service.",
     "legalTermsSection4Item4": "register an item, vehicle, sticker or contact number you are not entitled to use.",
     "legalTermsSection5Title": "Plans, pricing and renewal",
-    "legalTermsSection5Text": "Plans, prices, features, renewal terms and taxes are shown before you subscribe or renew, and alert limits remain subject to the fair-use rules above. Unless the checkout or offer clearly states otherwise, creating an account alone does not authorize automatic charges. Any payment, cancellation, refund or renewal terms presented at the time of purchase form part of these terms, together with any mandatory consumer rights.",
+    "legalTermsSection5Text": "Plans, prices, features, renewal terms and taxes are shown before you subscribe or renew, and alert limits remain subject to the fair-use rules above. Unless the checkout or offer clearly states otherwise, creating an account alone does not authorize automatic charges. Any payment, cancellation, refund or renewal terms presented at the time of purchase form part of these terms, together with any mandatory consumer rights. Each sticker is covered for one year from its first activation, and releasing or reactivating it does not change its end date. It can be renewed from 60 days before that date. Renewal is never automatic: it is a cash on delivery order, and the new year is added once the order is delivered and paid. Without renewal, alerts continue for 30 days after the end date and then stop until the sticker is renewed.",
     "legalTermsSection6Title": "Intellectual property",
     "legalTermsSection6Text": "CarLink, its software, designs, texts, marks and original content are protected by intellectual-property laws. We grant you a limited, revocable, non-exclusive, non-transferable right to use the Service for its intended purpose. You retain the rights in the content you submit and allow us to host, process and deliver it to the extent needed to operate, secure and improve the Service.",
     "legalTermsSection7Title": "Suspension and termination",
@@ -1213,7 +1214,9 @@
     "howPhoneOpen": "Open CarLink",
     "reachWhatsappName": "WhatsApp message",
     "reachWhatsappSignal": "With internet connection",
-    "reachWhatsappText": "The same alert arrives on WhatsApp. You can turn it off in your profile."
+    "reachWhatsappText": "The same alert arrives on WhatsApp. You can turn it off in your profile.",
+    "faq6Q": "What happens after one year?",
+    "faq6A": "We email you before your year ends, and you can renew from 60 days before. You pay on delivery and get a new sticker with the same QR code. If you do not renew, your alerts keep working for 30 more days, then stop until you do."
   },
   "footer": {
     "pagesTitle": "Pages",
@@ -1294,7 +1297,10 @@
     "loginSlowedDown": "Too many failed sign-ins on this account. Wait 30 seconds and try again.",
     "orderLimitReached": "This e-mail address or mobile number has reached today's order limit. Contact us if you need more stickers.",
     "noteOffTopic": "Your note doesn’t seem to be about this car. Change it.",
-    "noteRequired": "Please describe the problem in the note."
+    "noteRequired": "Please describe the problem in the note.",
+    "renewalPending": "A renewal of one of these stickers is already on its way.",
+    "renewalTooEarly": "One of these stickers cannot be renewed yet.",
+    "renewalSuperseded": "This renewal cannot be undone because the sticker's end date has changed since."
   },
   "validation": {
     "email": "Invalid email address",
@@ -1355,5 +1361,42 @@
     "redirecting": "Taking you to sign in…",
     "verifiedText": "Thanks! Your account is now fully secured.",
     "passwordsMismatch": "The passwords do not match"
+  },
+  "renewal": {
+    "title": "Renew your stickers",
+    "subtitle": "One more year of alerts. You pay cash on delivery, and nothing is charged automatically.",
+    "cta": "Renew",
+    "choose": "Stickers to renew",
+    "validUntil": "Valid until",
+    "sameQr": "You get a new sticker with the same QR code, so there is nothing to activate. Stick it over the old one.",
+    "payHint": "You pay when your stickers arrive, and the new year is added then. If you renew before alerts stop, it starts when the current year ends, so you lose no days.",
+    "confirm": "Confirm renewal",
+    "nothingDue": "Nothing to renew",
+    "nothingDueHint": "You can renew a sticker from 60 days before its year ends, unless a renewal is already on its way.",
+    "placedTitle": "Renewal ordered",
+    "placedHint": "We'll contact you to arrange delivery. The new year is added once your stickers are delivered and paid for.",
+    "pending": "Renewal on its way",
+    "orderPlaced": "The new year is added when this order is delivered.",
+    "orderDelivered": "One year was added to these stickers.",
+    "line": {
+      "DUE": "Valid until {{end}}",
+      "GRACE": "Ended on {{end}}. Alerts work until {{alerts}}.",
+      "EXPIRED": "Alerts have been off since {{alerts}}"
+    },
+    "notice": {
+      "DUE": "It's time to renew",
+      "GRACE": "Renew soon to keep your alerts",
+      "EXPIRED": "Alerts are off until you renew"
+    },
+    "badge": {
+      "GRACE": "Year ended",
+      "EXPIRED": "Alerts off",
+      "RENEWAL": "Renewal"
+    },
+    "scanTitle": "This sticker needs to be renewed",
+    "scanHint": "Alerts cannot be sent with this sticker right now. In an emergency, call the local emergency services. If this is your sticker, renew it to turn alerts back on.",
+    "scanCta": "This is my sticker",
+    "count_one": "{{count}} sticker, 1 year",
+    "count_other": "{{count}} stickers, 1 year"
   }
 }

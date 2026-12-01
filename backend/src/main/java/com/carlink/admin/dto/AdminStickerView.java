@@ -20,6 +20,7 @@ public record AdminStickerView(
         Instant createdAt,
         Instant boundAt,
         Instant deactivatedAt,
+        Instant expiresAt,
         OrderRef order,
         Owner owner,
         VehicleRef vehicle
@@ -59,6 +60,7 @@ public record AdminStickerView(
                 s.getCreatedAt(),
                 s.getBoundAt(),
                 s.getDeactivatedAt(),
+                s.getExpiresAt(),
                 OrderRef.from(s.getOrder()),
                 Owner.from(s.getOwner()),
                 VehicleRef.from(s.getVehicle()));

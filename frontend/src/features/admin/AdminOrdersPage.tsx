@@ -124,7 +124,7 @@ export default function AdminOrdersPage() {
       cell: (o) => (
         <Identity
           primary={<span className="font-mono">{o.reference}</span>}
-          secondary={`${o.items.map((i) => `${packageLabel(i.stickerPackage)} ×${i.quantity}`).join(', ')} · ${styleLabel(o.stickerStyle)}`}
+          secondary={`${o.kind === 'RENEWAL' ? `${t('renewal.badge.RENEWAL')} · ` : ''}${o.items.map((i) => `${packageLabel(i.stickerPackage)} ×${i.quantity}`).join(', ')} · ${styleLabel(o.stickerStyle)}`}
         />
       ),
     },
@@ -227,6 +227,7 @@ export default function AdminOrdersPage() {
           selected && (
             <>
               <Badge tone={STATUS_TONE[selected.status]}>{statusLabel(selected.status)}</Badge>
+              {selected.kind === 'RENEWAL' && <Badge tone="warning">{t('renewal.badge.RENEWAL')}</Badge>}
               <Badge tone="neutral">
                 <span
                   className={selected.stickerStyle === 'LIGHT' ? 'h-2.5 w-2.5 rounded-full bg-white ring-1 ring-heading/30' : 'h-2.5 w-2.5 rounded-full bg-heading'}
@@ -322,6 +323,11 @@ export default function AdminOrdersPage() {
               </ul>
             </DetailSection>
 
+            {selected.kind === 'RENEWAL' && (
+              <p className="rounded-xl border border-warning/30 bg-warning-soft p-4 text-sm leading-relaxed text-heading">
+                {t('admin.orders.renewalHint')}
+              </p>
+            )}
             <OrderStickerCodes reference={selected.reference} style={selected.stickerStyle} />
           </>
         )}

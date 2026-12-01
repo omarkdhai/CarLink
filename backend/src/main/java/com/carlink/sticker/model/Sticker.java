@@ -90,6 +90,18 @@ public class Sticker extends BaseEntity {
     @Column(name = "deactivated_at")
     private Instant deactivatedAt;
 
+    /**
+     * End of the paid year. Set at the first activation and kept when the
+     * sticker is released and claimed again; only a delivered renewal moves it.
+     */
+    @Column(name = "expires_at")
+    private Instant expiresAt;
+
+    /** Last reminder sent for this end date ({@code RenewalNotice} ordinal). */
+    @Builder.Default
+    @Column(name = "renewal_notice", nullable = false)
+    private int renewalNotice = 0;
+
     /** A virgin (sold but unclaimed) sticker. The raw token is NOT stored. */
     public static Sticker newSticker(Order order, String tokenHash, String activationCodeHash) {
         return Sticker.builder()
@@ -108,6 +120,15 @@ public class Sticker extends BaseEntity {
         this.status = StickerStatus.BOUND;
         this.boundAt = Instant.now();
         this.deactivatedAt = null;
+        if (this.expiresAt == null) {
+            this.expiresAt = PlanYear.after(this.boundAt);
+        }
+    }
+
+    /** A new end date starts a new cycle of reminders. */
+    public void changeExpiry(Instant expiresAt) {
+        this.expiresAt = expiresAt;
+        this.renewalNotice = 0;
     }
 
     /** Releases the sticker; it becomes claimable again. The vehicle is freed. */

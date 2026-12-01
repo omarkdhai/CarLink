@@ -13,7 +13,8 @@ import org.springframework.context.annotation.Profile;
         com.carlink.security.ratelimit.ThrottleProperties.class,
         com.carlink.security.captcha.CaptchaProperties.class,
         com.carlink.notification.tunisiesms.TunisieSmsProperties.class,
-        com.carlink.notification.whatsapp.WhatsAppProperties.class})
+        com.carlink.notification.whatsapp.WhatsAppProperties.class,
+        com.carlink.renewal.config.RenewalProperties.class})
 public class AppConfig {
 
     /**

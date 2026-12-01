@@ -160,6 +160,8 @@ services:
       WHATSAPP_VERIFY_TOKEN: ${WHATSAPP_VERIFY_TOKEN:-}
       WHATSAPP_TEMPLATE_NAME: ${WHATSAPP_TEMPLATE_NAME:-carlink_alert}
       WHATSAPP_TEMPLATE_LANG: ${WHATSAPP_TEMPLATE_LANG:-ar}
+      # Yearly plans (docs/deployment.md, "Yearly renewals")
+      RENEWAL_REMINDERS_ENABLED: ${RENEWAL_REMINDERS_ENABLED:-true}
       # Telnyx (only read when CONTACT_PROVIDER=telnyx)
       TELNYX_API_KEY: ${TELNYX_API_KEY:-}
       TELNYX_SMS_FROM: ${TELNYX_SMS_FROM:-}

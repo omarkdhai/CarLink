@@ -8,6 +8,7 @@ import { Button, buttonClasses } from '@/components/ui/Button'
 import { ErrorState } from '@/components/shared/ErrorState'
 import { useToast } from '@/components/ui/Toast'
 import { stickerApi, stickerQueryKeys } from '@/services/stickerApi'
+import { RenewalNotice } from '@/features/stickers/RenewalNotice'
 import { StickerCard } from '@/features/stickers/StickerCard'
 import { ActivateStickerSheet } from '@/features/stickers/ActivateStickerSheet'
 import { InlineEmpty, SectionCard } from '@/features/account/OwnerUI'
@@ -54,6 +55,8 @@ export default function StickersPage() {
           </>
         }
       />
+
+      <RenewalNotice stickers={stickers} />
 
       {mine.isError && <ErrorState message={t('errors.generic')} onRetry={() => mine.refetch()} />}
 

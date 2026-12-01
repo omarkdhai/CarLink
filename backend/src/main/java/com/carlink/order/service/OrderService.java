@@ -68,6 +68,8 @@ public class OrderService {
     private final UserRepository userRepository;
     private final PhoneCipher cipher;
     private final AuditLogService auditLogService;
+    private final com.carlink.renewal.repository.StickerRenewalRepository renewalRepository;
+    private final com.carlink.renewal.service.RenewalLedger renewalLedger;
 
     /** Most recent purchases shown in an owner's history. */
     private static final int HISTORY_LIMIT = 100;
@@ -117,6 +119,54 @@ public class OrderService {
 
         sendConfirmationAfterCommit(saved, items);
 
+        return toResponse(saved, items);
+    }
+
+    /** A saved order with what the buyer gets back. */
+    public record PlacedOrder(Order order, OrderResponse response) {
+    }
+
+    /**
+     * Saves a renewal order: like a checkout, but it mints no sticker. The
+     * caller records which stickers it renews, in the same transaction.
+     */
+    @Transactional
+    public PlacedOrder placeRenewal(com.carlink.user.model.User user,
+                                    com.carlink.renewal.dto.RenewalRequest request,
+                                    List<com.carlink.renewal.service.RenewalPricing.Line> lines) {
+        Order order = orderRepository.save(Order.builder()
+                .reference(generateReference())
+                .kind(com.carlink.order.model.OrderKind.RENEWAL)
+                .accountId(user.getId())
+                .customerName(request.customerName().trim())
+                .mobile(request.mobile())
+                .email(user.getEmail())
+                .governorate(request.governorate())
+                .deliveryAddress(request.deliveryAddress().trim())
+                .deliveryNotes(trimToNull(request.deliveryNotes()))
+                .stickerStyle(request.stickerStyle() == null
+                        ? com.carlink.order.model.StickerStyle.DARK : request.stickerStyle())
+                .status(OrderStatus.PLACED)
+                .totalAmount(com.carlink.renewal.service.RenewalPricing.total(lines).add(DELIVERY_FEE))
+                .currency("TND")
+                .createdAt(Instant.now())
+                .build());
+        List<OrderItem> items = lines.stream()
+                .map(line -> OrderItem.builder()
+                        .order(order)
+                        .stickerPackage(line.pack())
+                        .quantity(line.quantity())
+                        .unitPrice(line.pack().packPrice())
+                        .stickersPerPack(line.stickersPerPack())
+                        .subtotal(line.subtotal())
+                        .build())
+                .toList();
+        orderItemRepository.saveAll(items);
+        sendConfirmationAfterCommit(order, items);
+        return new PlacedOrder(order, toResponse(order, items));
+    }
+
+    private static OrderResponse toResponse(Order order, List<OrderItem> items) {
         return new OrderResponse(
                 order.getReference(),
                 order.getStatus().name(),
@@ -175,7 +225,8 @@ public class OrderService {
                     own.stream().map(OrderItemView::from).toList(),
                     own.stream().mapToInt(i -> i.getQuantity() * i.getStickersPerPack()).sum(),
                     activated.getOrDefault(o.getId(), 0L).intValue(),
-                    o.getStickerStyle().name());
+                    o.getStickerStyle().name(),
+                    o.getKind().name());
         }).toList();
     }
 
@@ -247,8 +298,11 @@ public class OrderService {
     public List<AdminOrderStickerView> stickerCodes(String reference, AdminActor actor) {
         Order order = orderRepository.findByReference(reference)
                 .orElseThrow(() -> new NotFoundException("Order not found"));
-        List<AdminOrderStickerView> out = stickerRepository.findByOrderIdOrderByCreatedAtAscIdAsc(order.getId())
-                .stream()
+        // A renewal reprints the stickers it extends, with the same QR code.
+        List<Sticker> stickers = order.getKind() == com.carlink.order.model.OrderKind.RENEWAL
+                ? renewalRepository.findStickers(order.getId())
+                : stickerRepository.findByOrderIdOrderByCreatedAtAscIdAsc(order.getId());
+        List<AdminOrderStickerView> out = stickers.stream()
                 .map(s -> {
                     if (s.getTokenEnc() == null || s.getActivationCodeEnc() == null) {
                         return new AdminOrderStickerView(s.getId(), s.getStatus().name(), false, null, null, null);
@@ -330,14 +384,16 @@ public class OrderService {
                     own.stream().mapToInt(i -> i.getQuantity() * i.getStickersPerPack()).sum(),
                     o.getCustomerName(), o.getEmail(), o.getMobile(), o.getGovernorate().name(), o.getDeliveryAddress(), o.getDeliveryNotes(), o.getCreatedAt(),
                     own.stream().map(com.carlink.order.dto.OrderItemView::from).toList(),
-                    o.getStickerStyle().name());
+                    o.getStickerStyle().name(),
+                    o.getKind().name());
         });
     }
 
     @org.springframework.transaction.annotation.Transactional
     public void updateStatus(String reference, OrderStatus status) {
-        Order order = orderRepository.findByReference(reference)
+        Order order = orderRepository.findByReferenceForUpdate(reference)
                 .orElseThrow(() -> new NotFoundException("Order not found"));
+        renewalLedger.onStatusChange(order, order.getStatus(), status);
         order.setStatus(status);
         orderRepository.save(order);
     }

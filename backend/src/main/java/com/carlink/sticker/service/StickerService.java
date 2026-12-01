@@ -48,6 +48,8 @@ public class StickerService {
     private final VehicleRepository vehicleRepository;
     private final UserService userService;
     private final TokenGenerator tokenGenerator;
+    private final com.carlink.renewal.repository.StickerRenewalRepository renewalRepository;
+    private final com.carlink.renewal.service.PlanPolicy planPolicy;
 
     /**
      * Claims a virgin (or previously deactivated) sticker for the acting user,
@@ -120,9 +122,15 @@ public class StickerService {
 
     /** The acting user's stickers (BOUND, DEACTIVATED, and legacy backfills). */
     public List<StickerView> listMine(UUID userId) {
-        return stickerRepository.findByOwnerIdOrderByCreatedAtDesc(userId)
-                .stream()
-                .map(StickerView::from)
+        List<Sticker> stickers = stickerRepository.findByOwnerIdOrderByCreatedAtDesc(userId);
+        if (stickers.isEmpty()) {
+            return List.of();
+        }
+        java.util.Set<UUID> pending = renewalRepository.findPendingStickerIds(
+                stickers.stream().map(Sticker::getId).toList());
+        java.time.Instant now = java.time.Instant.now();
+        return stickers.stream()
+                .map(s -> StickerView.from(s, planPolicy, now, pending.contains(s.getId())))
                 .toList();
     }
 

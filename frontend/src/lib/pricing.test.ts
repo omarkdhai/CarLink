@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DELIVERY_FEE, PACK_PRICES, packSaving, singlesPrice } from './pricing'
+import { DELIVERY_FEE, PACK_PRICES, packSaving, renewalPrice, singlesPrice } from './pricing'
 
 describe('pricing', () => {
   it('matches the server prices (StickerPackageTest.java)', () => {
@@ -16,4 +16,10 @@ describe('pricing', () => {
     expect([singlesPrice('BUSINESS'), packSaving('BUSINESS')]).toEqual([580, 130])
     expect(packSaving('SINGLE')).toBe(0)
   })
+
+  // Same cases as RenewalRulesTest.java.
+  it.each([[0, 0], [1, 29], [2, 49], [3, 78], [4, 98], [18, 441], [19, 450], [20, 450], [21, 479], [39, 900], [40, 900], [100, 2250]])(
+    'renews %i stickers for %i TND',
+    (count, price) => expect(renewalPrice(count)).toBe(price),
+  )
 })

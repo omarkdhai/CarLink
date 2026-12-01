@@ -29,6 +29,11 @@ carlink:
     access-expiration-minutes: 15
     refresh-expiration-days: 7
 
+  renewal:
+    reminder-cron: "-"
+    # Older tests use vehicle QR codes; RenewalFlowIntegrationTest turns this off.
+    self-service-qr: true
+
   conversation:
     expiry-hours: 24
 
