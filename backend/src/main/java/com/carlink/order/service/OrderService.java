@@ -86,7 +86,7 @@ public class OrderService {
                 .sum();
         if (totalStickers > MAX_TOTAL_STICKERS) {
             throw new BadRequestException(
-                    "Order too large — maximum " + MAX_TOTAL_STICKERS + " stickers per order");
+                    "Order too large: maximum " + MAX_TOTAL_STICKERS + " stickers per order");
         }
 
         String reference = generateReference();

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { ArrowRight, HeartHandshake, Lightbulb, ShieldCheck, Sparkles, Users } from 'lucide-react'
+import { ArrowRight, HeartHandshake, Lightbulb, ShieldCheck, Timer, Users } from 'lucide-react'
 import { buttonClasses } from '@/components/ui/Button'
 import { PageIntro, PublicContainer } from '@/components/shared/PublicPage'
 import { CountUpText } from '@/components/shared/CountUp'
@@ -14,7 +14,7 @@ const stats = [
 
 const values = [
   { title: 'value1Title', text: 'value1Text', icon: ShieldCheck },
-  { title: 'value2Title', text: 'value2Text', icon: Sparkles },
+  { title: 'value2Title', text: 'value2Text', icon: Timer },
   { title: 'value3Title', text: 'value3Text', icon: HeartHandshake },
   { title: 'value4Title', text: 'value4Text', icon: Users },
 ]

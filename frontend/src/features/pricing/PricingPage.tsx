@@ -4,42 +4,32 @@ import { ArrowRight, Banknote, Check, Sticker, Truck } from 'lucide-react'
 import { PageIntro, PublicContainer } from '@/components/shared/PublicPage'
 import { CountUp } from '@/components/shared/CountUp'
 import { cn } from '@/lib/cn'
+import { DELIVERY_FEE, PACK_PRICES, packSaving, singlesPrice } from '@/lib/pricing'
 
 const CURRENCY = 'TND'
-/** Flat delivery fee added at checkout (mirrors OrderService.DELIVERY_FEE). */
-const DELIVERY_FEE = 7
 
 const plans = [
   {
     key: 'SINGLE',
     n: 1,
-    stickers: 1,
-    price: 20,
-    compareAt: null,
+    ...PACK_PRICES.SINGLE,
     badge: null,
-    save: null,
     featured: false,
     features: ['landing.pricingPlan1Feature1', 'landing.pricingPlan1Feature2', 'landing.pricingPlan1Feature3'],
   },
   {
     key: 'DOUBLE',
     n: 2,
-    stickers: 2,
-    price: 35,
-    compareAt: 40,
+    ...PACK_PRICES.DOUBLE,
     badge: 'landing.pricingPack2Badge',
-    save: 'landing.pricingSave2',
     featured: true,
     features: ['landing.pricingPlan2Feature1', 'landing.pricingPlan2Feature2', 'landing.pricingPlan2Feature3'],
   },
   {
     key: 'BUSINESS',
     n: 3,
-    stickers: 20,
-    price: 350,
-    compareAt: 400,
+    ...PACK_PRICES.BUSINESS,
     badge: 'landing.pricingPack3Badge',
-    save: 'landing.pricingSave3',
     featured: false,
     features: [
       'landing.pricingPlan3Feature1',
@@ -63,11 +53,11 @@ export default function PricingPage() {
       values: plans.map((p) => `${num.format(p.price / p.stickers)} ${CURRENCY}`),
     },
     { label: t('landing.pricingCompareRenewal'), values: plans.map((p) => perYear(p.price)) },
-    {
-      label: t('landing.pricingCompareDelivery'),
-      values: [t('landing.pricingCompareDeliveryBasic'), t('landing.pricingCompareDeliveryBoth'), t('landing.pricingCompareDeliveryBoth')],
-    },
-    { label: t('landing.pricingCompareRelay'), values: plans.map(() => t('landing.pricingCompareIncluded')) },
+    // Alerts work the same way for every pack.
+    { label: t('landing.pricingCompareDelivery'), values: plans.map(() => t('landing.pricingCompareDeliveryValue')) },
+    { label: t('landing.pricingCompareTypes'), values: plans.map(() => t('landing.pricingCompareTypesValue')) },
+    { label: t('landing.pricingCompareHistory'), values: plans.map(() => t('landing.pricingCompareIncluded')) },
+    { label: t('landing.pricingCompareDesign'), values: plans.map(() => t('landing.pricingCompareDesignValue')) },
     { label: t('landing.pricingCompareNewSticker'), values: plans.map(() => t('landing.pricingCompareIncluded')) },
   ]
 
@@ -116,8 +106,14 @@ export default function PricingPage() {
               </span>
             </div>
             <div className="mt-2 flex min-h-6 flex-wrap items-center gap-2 text-sm">
-              {plan.compareAt && <span className="text-muted-fg line-through">{plan.compareAt} {CURRENCY}</span>}
-              {plan.save && <span className="rounded-full bg-success-soft px-2 py-0.5 font-semibold text-success">{t(plan.save)}</span>}
+              {packSaving(plan.key) > 0 && (
+                <>
+                  <span className="text-muted-fg line-through">{singlesPrice(plan.key)} {CURRENCY}</span>
+                  <span className="rounded-full bg-success-soft px-2 py-0.5 font-semibold text-success">
+                    {t('landing.pricingSave', { amount: packSaving(plan.key) })}
+                  </span>
+                </>
+              )}
             </div>
 
             <ul className="mt-6 flex-1 space-y-3 border-t border-border pt-6 text-base text-heading">

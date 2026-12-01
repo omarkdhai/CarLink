@@ -56,9 +56,9 @@ class OrderFlowIntegrationTest extends AbstractIntegrationTest {
         String reference = node.get("reference").asString();
         assertThat(reference).startsWith("CL-").hasSize(11);
 
-        // Server-side total: DOUBLE (35.00) × 2 + 7.00 delivery = 77.00 TND.
+        // Server-side total: DOUBLE (49.00) × 2 + 7.00 delivery = 105.00 TND.
         assertThat(new java.math.BigDecimal(node.get("totalAmount").asString()))
-                .isEqualByComparingTo("77.00");
+                .isEqualByComparingTo("105.00");
 
         // The buyer receives no QR token or activation code.
         String raw = result.getResponse().getContentAsString();

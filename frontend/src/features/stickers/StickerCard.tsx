@@ -72,7 +72,7 @@ export function StickerCard({ sticker, onMessage }: { sticker: StickerView; onMe
             </div>
             {v && (
               <p className="text-sm text-muted-fg mt-1 truncate">
-                {[v.brand, v.model, v.color].filter(Boolean).join(' · ') || '—'}
+                {[v.brand, v.model, v.color].filter(Boolean).join(' · ') || '-'}
               </p>
             )}
           </div>

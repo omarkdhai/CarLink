@@ -52,7 +52,7 @@ public class PublicOrderController {
             "This e-mail address or mobile number has reached today's order limit.";
 
     @PostMapping("/orders")
-    @Operation(summary = "Place a COD order for virgin stickers — returns raw tokens once")
+    @Operation(summary = "Place a COD order for virgin stickers")
     public OrderResponse placeOrder(@Valid @RequestBody OrderCreateRequest body,
                                     @RequestHeader(value = CaptchaGuard.HEADER, required = false) String captcha,
                                     HttpServletRequest request) {

@@ -33,7 +33,7 @@ public class OrderConfirmationEmailComposer {
         String reference = order.getReference();
         String name = order.getCustomerName();
         String subject = "Your CarLink order " + reference + " is confirmed";
-        String preheader = "Order " + reference + " is confirmed — here are your details and delivery information.";
+        String preheader = "Order " + reference + " is confirmed. Here are your details and delivery information.";
 
         BigDecimal itemsSubtotal = items.stream()
                 .map(OrderItem::getSubtotal)
@@ -239,7 +239,7 @@ public class OrderConfirmationEmailComposer {
                           </tr>
                           <tr>
                             <td style="padding:22px 32px 26px;background:#f8fafc;border-top:1px solid #e2e8f0;text-align:center;font-family:'Segoe UI',Arial,sans-serif;">
-                              <p style="margin:0;font-size:12px;line-height:18px;font-weight:600;color:#64748b;">CarLink — anonymous contact via QR code</p>
+                              <p style="margin:0;font-size:12px;line-height:18px;font-weight:600;color:#64748b;">CarLink, anonymous contact by QR code</p>
                               <p style="margin:5px 0 0;font-size:11px;line-height:16px;color:#94a3b8;">You received this email because an order was placed on CarLink.</p>
                             </td>
                           </tr>
@@ -272,7 +272,7 @@ public class OrderConfirmationEmailComposer {
                     .append(" (").append(stickerCount).append(stickerCount == 1 ? " sticker" : " stickers")
                     .append(") x ").append(item.getQuantity())
                     .append(" at ").append(money(item.getUnitPrice(), currency))
-                    .append(" — ").append(money(item.getSubtotal(), currency))
+                    .append(": ").append(money(item.getSubtotal(), currency))
                     .append('\n');
         }
         text.append("Subtotal: ").append(money(itemsSubtotal, currency)).append('\n');
@@ -289,7 +289,7 @@ public class OrderConfirmationEmailComposer {
         }
         text.append("Payment: Cash on delivery\n\n");
         text.append("Need help? Reply to this email.\n\n");
-        text.append("— CarLink\n");
+        text.append("CarLink\n");
         return text.toString();
     }
 

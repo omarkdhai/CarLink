@@ -459,7 +459,7 @@ export function Identity({
   )
 }
 
-export function Muted({ children = '—' }: { children?: ReactNode }) {
+export function Muted({ children = '-' }: { children?: ReactNode }) {
   return <span className="text-muted-fg">{children}</span>
 }
 

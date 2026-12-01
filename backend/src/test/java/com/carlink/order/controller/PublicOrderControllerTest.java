@@ -75,7 +75,7 @@ class PublicOrderControllerTest {
         when(rateLimiter.tryAcquire(eq(ORDER_KEY + tokenGenerator.sha256("203.0.113.7")),
                 eq(10), eq(60))).thenReturn(true);
         OrderResponse expected = new OrderResponse(
-                "CL-ABC12345", "PLACED", new BigDecimal("20.00"), "TND",
+                "CL-ABC12345", "PLACED", new BigDecimal("29.00"), "TND",
                 Instant.now(), List.of(), "DARK");
         when(orderService.create(validBody())).thenReturn(expected);
 
@@ -106,7 +106,7 @@ class PublicOrderControllerTest {
         when(rateLimiter.tryAcquire(eq(ORDER_KEY + tokenGenerator.sha256("203.0.113.7")),
                 eq(10), eq(60))).thenReturn(true);
         OrderSummaryResponse expected = new OrderSummaryResponse(
-                "CL-AB", "PLACED", new BigDecimal("20.00"), "TND", 1, Instant.now());
+                "CL-AB", "PLACED", new BigDecimal("29.00"), "TND", 1, Instant.now());
         when(orderService.summary("CL-AB")).thenReturn(expected);
 
         OrderSummaryResponse response = controller.getOrder("CL-AB", request);

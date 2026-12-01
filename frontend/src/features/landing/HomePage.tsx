@@ -10,7 +10,7 @@ import {
   LockKeyhole,
   AlertTriangle,
   Lightbulb,
-  Zap,
+  Baby,
   MessageCircleWarning,
   Smartphone,
   Check,
@@ -20,7 +20,7 @@ import {
   Signal,
   Wifi,
   MessageSquare,
-  PhoneCall,
+  MessageCircle,
   ChevronDown,
 } from 'lucide-react'
 import { buttonClasses } from '@/components/ui/Button'
@@ -29,6 +29,7 @@ import { canAnimate, gsap, MQ, useGSAP } from '@/lib/gsap'
 import heroImage from '@/assets/carlink-windshield-real.png'
 import { StickerStyles } from './StickerStyles'
 import { HowPhone, HOW_STEP_MS } from './HowPhone'
+import { PACK_PRICES } from '@/lib/pricing'
 
 /**
  * Hero entrance + scroll depth (GSAP). One timeline choreographs the headline,
@@ -95,7 +96,7 @@ const problems = [
   { icon: MessageCircleWarning, title: 'landing.problem2Title', text: 'landing.problem2Text' },
   { icon: Lightbulb, title: 'landing.problem3Title', text: 'landing.problem3Text' },
   { icon: AlertTriangle, title: 'landing.problem4Title', text: 'landing.problem4Text' },
-  { icon: Zap, title: 'landing.problem6Title', text: 'landing.problem6Text' },
+  { icon: Baby, title: 'landing.problem6Title', text: 'landing.problem6Text' },
 ] as const
 
 const faqs = ['faq1', 'faq2', 'faq3', 'faq4', 'faq5'] as const
@@ -117,7 +118,7 @@ const advantages = [
 /** Delivery channels — one card each in the "we reach you" section. */
 const reachChannels = [
   { icon: MessageSquare, name: 'landing.reachSmsName', signal: 'landing.reachSmsSignal', text: 'landing.reachSmsText' },
-  { icon: PhoneCall, name: 'landing.reachCallName', signal: 'landing.reachCallSignal', text: 'landing.reachCallText' },
+  { icon: MessageCircle, name: 'landing.reachWhatsappName', signal: 'landing.reachWhatsappSignal', text: 'landing.reachWhatsappText' },
 ] as const
 
 /**
@@ -204,7 +205,7 @@ export default function HomePage() {
                   className="group inline-flex min-h-[54px] items-center justify-center gap-2.5 rounded-full bg-primary py-2 pe-2 ps-[1.35rem] font-semibold text-white shadow-[0_8px_24px_rgba(37,99,235,0.28)] transition-[translate,scale,background-color,box-shadow] hover:-translate-y-0.5 hover:bg-primary-hover hover:shadow-[0_14px_36px_rgba(37,99,235,0.34)] active:translate-y-0 active:scale-[0.98] focus-visible:outline-none"
                 >
                   <span className="whitespace-nowrap text-[clamp(1rem,2vw,1.125rem)]">
-                    {t('landing.heroCta')}
+                    {t('landing.heroCta', { price: PACK_PRICES.SINGLE.price })}
                   </span>
                   <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/25">
                     <ArrowRight className="nudge h-5 w-5 rtl:rotate-180" aria-hidden />
@@ -443,7 +444,7 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* Right — phone with real app screenshots */}
+            {/* Right — phone playing the three steps */}
             <div className="relative mx-auto flex w-full justify-center">
               <HowPhone step={howStep} />
             </div>
@@ -615,7 +616,7 @@ export default function HomePage() {
                   </span>
                 </summary>
                 <div className="px-4 pb-4 sm:px-[1.125rem] sm:pb-[1.125rem]">
-                  <p className="text-base leading-relaxed text-muted-fg">{t(`landing.${key}A`)}</p>
+                  <p className="text-base leading-relaxed text-muted-fg">{t(`landing.${key}A`, { price: PACK_PRICES.SINGLE.price })}</p>
                 </div>
               </details>
             ))}
@@ -638,7 +639,7 @@ export default function HomePage() {
                 to="/order"
                 className="group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-white px-6 font-semibold text-primary transition-colors hover:bg-primary-soft"
               >
-                {t('landing.heroCta')}
+                {t('landing.heroCta', { price: PACK_PRICES.SINGLE.price })}
                 <ArrowRight className="nudge h-5 w-5 rtl:rotate-180" aria-hidden />
               </Link>
               <Link

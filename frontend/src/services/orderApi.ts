@@ -34,13 +34,6 @@ export const orderQueryKeys = {
   mine: ['orders', 'mine'] as const,
 }
 
-/** Local package pricing (must match StickerPackage enum server-side). */
-export const PACK_PRICES: Record<StickerPackage, { amount: number; stickers: number }> = {
-  SINGLE: { amount: 20.00, stickers: 1 },
-  DOUBLE: { amount: 35.00, stickers: 2 },
-  BUSINESS: { amount: 350.00, stickers: 20 },
-}
-
 export const PACK_LABELS: Record<StickerPackage, string> = {
   SINGLE: 'landing.pricingPack1Name',
   DOUBLE: 'landing.pricingPack2Name',

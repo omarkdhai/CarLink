@@ -116,15 +116,15 @@ export default function VehicleDetailPage() {
           <div className="grid grid-cols-2 gap-2 pt-3 border-t border-border">
             <div className="p-2 rounded-lg bg-muted/30">
               <p className="text-xs text-muted-fg">{t('vehicle.brand')}</p>
-              <p className="text-sm text-foreground mt-0.5 truncate">{v.brand ?? '—'}</p>
+              <p className="text-sm text-foreground mt-0.5 truncate">{v.brand ?? '-'}</p>
             </div>
             <div className="p-2 rounded-lg bg-muted/30">
               <p className="text-xs text-muted-fg">{t('vehicle.model')}</p>
-              <p className="text-sm text-foreground mt-0.5 truncate">{v.model ?? '—'}</p>
+              <p className="text-sm text-foreground mt-0.5 truncate">{v.model ?? '-'}</p>
             </div>
             <div className="p-2 rounded-lg bg-muted/30">
               <p className="text-xs text-muted-fg">{t('vehicle.color')}</p>
-              <p className="text-sm text-foreground mt-0.5 truncate">{v.color ?? '—'}</p>
+              <p className="text-sm text-foreground mt-0.5 truncate">{v.color ?? '-'}</p>
             </div>
             <div className="p-2 rounded-lg bg-muted/30">
               <p className="text-xs text-muted-fg">{t('admin.memberSince')}</p>
