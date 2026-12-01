@@ -79,7 +79,7 @@ Required:
 
 | Variable | Notes |
 |---|---|
-| `CARLINK_DOMAIN` | Public hostname (e.g. `carlink.tn`). Its DNS A/AAAA record must point at this host **before** first start. |
+| `CARLINK_DOMAIN` | Public hostname (e.g. `carlink.contact`). Its DNS A/AAAA record must point at this host **before** first start. |
 | `ACME_EMAIL` | Address for certificate-expiry notices from the CA. |
 | `HTTP_PORT` / `HTTPS_PORT` | Default `80` / `443`. Both must be reachable from the internet (HTTP-01 / TLS-ALPN-01 challenges). |
 

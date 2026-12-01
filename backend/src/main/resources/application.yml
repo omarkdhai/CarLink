@@ -209,7 +209,7 @@ carlink:
 
   # Public "Contact us" form → business mailbox
   contact-form:
-    to-email: ${CONTACT_TO_EMAIL:hello@carlink.app}
+    to-email: ${CONTACT_TO_EMAIL:hello@carlink.contact}
     # Per-IP per-minute submissions (guarded before the SMTP send)
     ip-per-minute: ${RATE_LIMIT_CONTACT_IP_PER_MINUTE:3}
 
