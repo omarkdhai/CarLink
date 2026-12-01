@@ -1,10 +1,10 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { AlertTriangle, AppWindow, Baby, CarFront, Check, CircleHelp, Clock, DoorOpen, Flag, Lightbulb, Loader2, ShieldAlert, Smartphone, Lock } from 'lucide-react'
 import { Logo } from '@/components/layout/Logo'
-import { Button } from '@/components/ui/Button'
+import { Button, buttonClasses } from '@/components/ui/Button'
 import { Textarea } from '@/components/ui/Textarea'
 import { Alert } from '@/components/ui/Alert'
 import { useCarColor } from '@/hooks/useCarColor'
@@ -219,6 +219,27 @@ export default function PublicContactPage() {
   }
 
   // ---- Virgin / deactivated sticker → activation instead of a contact form ----
+  // The yearly plan ended: no car details and no form, but a way to renew.
+  if (view.data?.state === 'EXPIRED') {
+    return (
+      <Shell>
+        <Card>
+          <Logo link={false} className="justify-center" />
+          <div className="mt-6 text-center">
+            <div className="mx-auto h-14 w-14 rounded-full bg-warning-soft text-warning flex items-center justify-center mb-4">
+              <ShieldAlert className="h-7 w-7" aria-hidden />
+            </div>
+            <h1 className="text-xl font-bold text-heading">{t('renewal.scanTitle')}</h1>
+            <p className="text-sm text-muted-fg mt-2 leading-relaxed">{t('renewal.scanHint')}</p>
+            <Link to="/stickers/renew" className={buttonClasses({ variant: 'outline' }) + ' mt-6 w-full'}>
+              {t('renewal.scanCta')}
+            </Link>
+          </div>
+        </Card>
+      </Shell>
+    )
+  }
+
   if (view.data && view.data.state !== 'BOUND') {
     return <StickerActivation token={token} />
   }

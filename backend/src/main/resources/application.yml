@@ -139,6 +139,16 @@ carlink:
   monitoring:
     scrape-token: ${METRICS_SCRAPE_TOKEN:}
 
+  # Yearly plans: one year from activation, renewed cash on delivery.
+  renewal:
+    grace-days: ${RENEWAL_GRACE_DAYS:30}
+    window-days: ${RENEWAL_WINDOW_DAYS:60}
+    reminders-enabled: ${RENEWAL_REMINDERS_ENABLED:true}
+    # Tunisia time
+    reminder-cron: ${RENEWAL_REMINDER_CRON:0 0 9 * * *}
+    # QR codes without a sticker never expire; keep this off.
+    self-service-qr: false
+
   # Data retention (security plan S-17), run daily by RetentionService.
   retention:
     enabled: ${RETENTION_ENABLED:true}

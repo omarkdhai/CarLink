@@ -42,6 +42,33 @@ public interface StickerRepository extends JpaRepository<Sticker, UUID> {
     Optional<Sticker> findByActivationCodeHashForUpdate(
             @Param("activationCodeHash") String activationCodeHash);
 
+    /** Locked in id order, so concurrent renewals cannot deadlock. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select s from Sticker s where s.id in :ids order by s.id")
+    List<Sticker> findAllByIdForUpdate(@Param("ids") Collection<UUID> ids);
+
+    /**
+     * Stickers that may need a renewal reminder: live, ending before
+     * {@code horizon}, not at the last stage, with no renewal on its way.
+     */
+    @Query("""
+            select s from Sticker s join fetch s.owner u left join fetch s.vehicle
+             where s.status = com.carlink.sticker.model.StickerStatus.BOUND
+               and s.expiresAt <= :horizon
+               and s.renewalNotice < :lastNotice
+               and u.active = true
+               and not exists (select 1 from StickerRenewal r
+                                where r.sticker = s
+                                  and r.order.status = com.carlink.order.model.OrderStatus.PLACED)
+             order by s.expiresAt, s.id""")
+    List<Sticker> findForRenewalNotice(@Param("horizon") java.time.Instant horizon,
+                                       @Param("lastNotice") int lastNotice);
+
+    @org.springframework.data.jpa.repository.Modifying
+    @Query("update Sticker s set s.renewalNotice = :notice where s.id = :id and s.expiresAt = :expiresAt")
+    int recordRenewalNotice(@Param("id") UUID id, @Param("expiresAt") java.time.Instant expiresAt,
+                            @Param("notice") int notice);
+
     List<Sticker> findByOwnerIdOrderByCreatedAtDesc(UUID ownerId);
 
     List<Sticker> findByOrderIdOrderByCreatedAtAscIdAsc(UUID orderId);

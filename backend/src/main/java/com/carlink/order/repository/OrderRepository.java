@@ -37,13 +37,20 @@ public interface OrderRepository extends JpaRepository<Order, UUID> {
 
     Optional<Order> findByReference(String reference);
 
+    /** Locked while its status changes, so a renewal cannot be counted twice. */
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("select o from Order o where o.reference = :reference")
+    Optional<Order> findByReferenceForUpdate(
+            @org.springframework.data.repository.query.Param("reference") String reference);
+
     /**
      * An owner's purchases: orders placed with their (verified) e-mail, or that
-     * contain a sticker they own. {@code email} is null when it isn't verified.
+     * contain a sticker they own, or renewals they placed. {@code email} is null when it isn't verified.
      */
     @Query("""
             select o from Order o
             where (cast(:email as text) is not null and lower(o.email) = lower(cast(:email as text)))
+               or o.accountId = :ownerId
                or exists (select 1 from Sticker s where s.order = o and s.owner.id = :ownerId)
             order by o.createdAt desc""")
     List<Order> findForAccount(@org.springframework.data.repository.query.Param("email") String email,

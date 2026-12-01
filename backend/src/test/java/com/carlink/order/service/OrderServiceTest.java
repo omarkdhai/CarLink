@@ -71,7 +71,9 @@ class OrderServiceTest {
     void setUp() {
         orderService = new OrderService(orderRepository, orderItemRepository,
                 stickerRepository, tokenGenerator, imageGenerator, properties,
-                emailSender, confirmationEmailComposer, userRepository, cipher, auditLogService);
+                emailSender, confirmationEmailComposer, userRepository, cipher, auditLogService,
+                org.mockito.Mockito.mock(com.carlink.renewal.repository.StickerRenewalRepository.class),
+                org.mockito.Mockito.mock(com.carlink.renewal.service.RenewalLedger.class));
     }
 
     private OrderCreateRequest orderRequest(List<OrderItemRequest> items) {

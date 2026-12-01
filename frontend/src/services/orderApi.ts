@@ -6,6 +6,7 @@ import type {
   OrderItemRequest,
   OrderResponse,
   OrderSummaryResponse,
+  RenewalRequest,
   StickerPackage,
 } from '@/types'
 
@@ -25,6 +26,11 @@ export const orderApi = {
   /** The signed-in owner's sticker purchases, newest first. */
   listMine(): Promise<MyOrderResponse[]> {
     return apiClient.get<MyOrderResponse[]>('/orders/me').then((r) => r.data)
+  },
+
+  /** Orders a one-year renewal (cash on delivery); it counts once delivered. */
+  renew(data: RenewalRequest): Promise<OrderResponse> {
+    return apiClient.post<OrderResponse>('/renewals', data).then((r) => r.data)
   },
 }
 

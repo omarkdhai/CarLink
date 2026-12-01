@@ -76,7 +76,8 @@ class PublicQrServiceTest {
                 rateLimiter, properties, conversationRepository, deliveryStatusService,
                 new org.springframework.transaction.support.TransactionTemplate(
                         org.mockito.Mockito.mock(org.springframework.transaction.PlatformTransactionManager.class)),
-                new NoteSpamFilter(true));
+                new NoteSpamFilter(true),
+                new com.carlink.renewal.service.PlanPolicy(new com.carlink.renewal.config.RenewalProperties()));
         org.mockito.Mockito.lenient().when(contactDeliveryService.channels()).thenReturn(java.util.List.of("SMS"));
     }
 

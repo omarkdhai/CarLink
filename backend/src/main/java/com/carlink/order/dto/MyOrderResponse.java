@@ -20,5 +20,7 @@ public record MyOrderResponse(
         int stickerCount,
         int activatedCount,
         /** DARK or LIGHT. */
-        String stickerStyle
+        String stickerStyle,
+        /** NEW or RENEWAL. */
+        String kind
 ) {}

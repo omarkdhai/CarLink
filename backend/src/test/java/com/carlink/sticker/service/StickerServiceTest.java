@@ -54,7 +54,9 @@ class StickerServiceTest {
     @BeforeEach
     void setUp() {
         stickerService = new StickerService(stickerRepository, vehicleRepository,
-                userService, tokenGenerator);
+                userService, tokenGenerator,
+                org.mockito.Mockito.mock(com.carlink.renewal.repository.StickerRenewalRepository.class),
+                new com.carlink.renewal.service.PlanPolicy(new com.carlink.renewal.config.RenewalProperties()));
     }
 
     private Sticker virginSticker() {
