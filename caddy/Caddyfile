@@ -27,3 +27,9 @@
 
 	reverse_proxy frontend:8080
 }
+
+# www gets its own certificate and sends visitors (and the path they asked for)
+# to the main domain, so there is a single canonical address.
+www.{$CARLINK_DOMAIN} {
+	redir https://{$CARLINK_DOMAIN}{uri} permanent
+}
