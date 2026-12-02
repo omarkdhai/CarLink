@@ -8,7 +8,9 @@
 # ============================================
 
 # ---- Stage 1: Build stage ----
-FROM node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a AS build
+# Runs on the build machine's own platform: the built files are plain
+# HTML/JS/CSS, the same for every CPU, so arm64 releases skip emulated npm.
+FROM --platform=$BUILDPLATFORM node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a AS build
 WORKDIR /app
 
 # Install dependencies first (layer cached unless package files change)
