@@ -116,6 +116,11 @@ passes on that commit, `ghcr.io/omarkdhai/carlink-backend:X.Y.Z` and
 `carlink-frontend:X.Y.Z` (plus an immutable `sha-<commit>` tag) are pushed to
 GitHub Container Registry. `CARLINK_VERSION` in `.env.prod` selects the release.
 
+Since 1.1.2 every tag holds two images, `linux/amd64` and `linux/arm64`, and
+Docker pulls the one that matches the server's CPU. Any x86 server (Hetzner CX,
+CPX) or Arm server (Hetzner CAX) runs the same `CARLINK_VERSION`; the release
+workflow scans both images before pushing. Releases before 1.1.2 are amd64 only.
+
 GHCR packages are private when first created. Either make both packages public
 (the repository is public and the images contain no secrets), or log the server
 in once with a read-only token: a classic PAT with only `read:packages`,
