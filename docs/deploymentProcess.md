@@ -78,7 +78,7 @@ but no SMS leaves.
 - Hetzner console → Firewalls: allow inbound **22, 80, 443** only; attach it to the server.
 
 ### 5.2 Point the domain (5 minutes)
-- Cloudflare DNS: `A` record `@` (and `www` if wanted) → the server's IP, **DNS only** (grey cloud),
+- Cloudflare DNS: `A` records `@` and `www` → the server's IP, **DNS only** (grey cloud) (Caddy redirects `www` to the main domain),
   so Caddy can obtain the certificate.
 
 ### 5.3 Prepare the server (15 minutes)
