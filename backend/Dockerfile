@@ -4,7 +4,9 @@
 # ============================================
 
 # ---- Build stage ----
-FROM maven:3.9-eclipse-temurin-17@sha256:1a352420f7aba21f5ad08df31bab55f74c013fb491f1ae8ab1dd7ff9ed698584 AS build
+# Runs on the build machine's own platform: the jar is the same on every CPU,
+# so an arm64 release does not run Maven under emulation.
+FROM --platform=$BUILDPLATFORM maven:3.9-eclipse-temurin-17@sha256:1a352420f7aba21f5ad08df31bab55f74c013fb491f1ae8ab1dd7ff9ed698584 AS build
 WORKDIR /build
 
 # Optional mirror for Maven Central, e.g.
