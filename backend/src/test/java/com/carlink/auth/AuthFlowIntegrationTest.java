@@ -91,7 +91,7 @@ class AuthFlowIntegrationTest extends AbstractIntegrationTest {
         assertThat(refreshCookieOf(registered)).isNotBlank();
 
         // A verification link was "emailed"
-        verify(emailSender).send(anyString(), anyString(), anyString());
+        verify(emailSender).sendHtml(anyString(), anyString(), anyString(), anyString());
         String verificationToken = extractToken(capturedEmailBody);
 
         // --- Verify email ---
