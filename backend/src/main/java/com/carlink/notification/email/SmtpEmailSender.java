@@ -52,6 +52,12 @@ public class SmtpEmailSender implements EmailSender {
             helper.setTo(to);
             helper.setSubject(subject);
             helper.setText(textBody, html);
+            // The logo travels inside the message (cid:), so mail apps that
+            // block web images (Zoho, Outlook, Apple privacy mode) still show it.
+            if (html != null && html.contains("cid:" + EmailLayout.LOGO_CID)) {
+                helper.addInline(EmailLayout.LOGO_CID,
+                        new org.springframework.core.io.ClassPathResource(EmailLayout.LOGO_RESOURCE), "image/png");
+            }
             mailSender.send(message);
         } catch (MessagingException | java.io.UnsupportedEncodingException ex) {
             throw new MailSendException("Could not build the HTML email", ex);
