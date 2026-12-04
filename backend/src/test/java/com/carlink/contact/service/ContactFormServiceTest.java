@@ -50,6 +50,17 @@ class ContactFormServiceTest {
     }
 
     @Test
+    void keepsTheMessageAndAnswersNormallyWhenTheMailCannotBeSent() {
+        org.mockito.Mockito.doThrow(new org.springframework.mail.MailSendException("smtp down"))
+                .when(emailSender).send(org.mockito.ArgumentMatchers.anyString(),
+                        org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.anyString());
+
+        org.assertj.core.api.Assertions.assertThatCode(() -> service.submit(new ContactFormRequest(
+                "Jane", "jane@example.com", "Partnership", "", "Hello"))).doesNotThrowAnyException();
+        verify(contactMessageRepository).save(org.mockito.ArgumentMatchers.any());
+    }
+
+    @Test
     void omitsBlankPhoneLine() {
         ContactFormRequest body = new ContactFormRequest("Joe", "joe@example.com", "Hi", "  ", "Hello");
 

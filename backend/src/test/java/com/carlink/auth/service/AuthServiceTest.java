@@ -50,6 +50,8 @@ import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -398,6 +400,35 @@ class AuthServiceTest {
                 new PasswordResetRequest("nobody@example.com"));
 
         verify(emailSender, never()).sendHtml(anyString(), anyString(), anyString(), anyString());
+    }
+
+    @Test
+    void resetRequestAnswersNormallyWhenTheMailCannotBeSent() {
+        // A failed send for a real account must look exactly like an unknown
+        // address, otherwise the error reveals that the account exists.
+        User user = savedUser();
+        when(userRepository.findByEmailIgnoreCase("owner@example.com"))
+                .thenReturn(Optional.of(user));
+        doThrow(new org.springframework.mail.MailSendException("smtp down"))
+                .when(emailSender).sendHtml(anyString(), anyString(), anyString(), anyString());
+
+        assertThatCode(() -> authService.requestPasswordReset(new PasswordResetRequest("owner@example.com")))
+                .doesNotThrowAnyException();
+        verify(passwordResetTokenRepository).save(any(PasswordResetToken.class));
+    }
+
+    @Test
+    void registrationSucceedsWhenTheVerificationMailCannotBeSent() {
+        savedUser();
+        stubClaimableSticker();
+        when(userRepository.existsByEmailIgnoreCase("owner@example.com")).thenReturn(false);
+        doThrow(new org.springframework.mail.MailSendException("smtp down"))
+                .when(emailSender).sendHtml(anyString(), anyString(), anyString(), anyString());
+
+        AuthResponse response = authService.register(
+                new RegisterRequest("owner@example.com", "Secret1234", "Ali", "Ben", "", "CL-4F7K-2M9Q"));
+
+        assertThat(response.accessToken()).isNotBlank();
     }
 
     @Test
