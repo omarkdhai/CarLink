@@ -4,6 +4,7 @@ import com.carlink.auth.dto.AuthResponse;
 import com.carlink.auth.dto.LoginRequest;
 import com.carlink.auth.dto.PasswordResetRequest;
 import com.carlink.auth.email.PasswordResetEmailComposer;
+import com.carlink.auth.email.VerificationEmailComposer;
 import com.carlink.auth.dto.RegisterRequest;
 import com.carlink.auth.dto.ResetPasswordRequest;
 import com.carlink.auth.model.EmailVerificationToken;
@@ -64,6 +65,7 @@ public class AuthService {
     private final TokenGenerator tokenGenerator;
     private final EmailSender emailSender;
     private final PasswordResetEmailComposer passwordResetEmailComposer;
+    private final VerificationEmailComposer verificationEmailComposer;
     private final CarLinkProperties properties;
     private final LoginAttemptService loginAttemptService;
     private final StickerRepository stickerRepository;
@@ -131,12 +133,9 @@ public class AuthService {
                 tokenGenerator.sha256(raw),
                 nowPlus(Duration.ofMinutes(properties.email().tokenExpiryMinutes())));
         emailVerificationTokenRepository.save(token);
-        // DELIBERATE dev-only logging of the link via LogEmailSender (see its javadoc).
-        emailSender.send(user.getEmail(),
-                "Vérification de votre adresse email",
-                "Bonjour " + user.getFirstName() + ",\n\n"
-                        + "Veuillez confirmer votre adresse email en cliquant sur ce lien :\n"
-                        + verificationUrl(raw));
+        var content = verificationEmailComposer.compose(user.getFirstName(), verificationUrl(raw),
+                properties.email().tokenExpiryMinutes());
+        emailSender.sendHtml(user.getEmail(), content.subject(), content.html(), content.text());
     }
 
     // ---------- Verify email ----------
