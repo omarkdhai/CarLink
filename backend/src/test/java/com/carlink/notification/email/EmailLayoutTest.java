@@ -14,11 +14,11 @@ class EmailLayoutTest {
     }
 
     @Test
-    void usesTheHostedPngLogoAndTheBrandFontNeverSvg() {
+    void embedsTheLogoAndUsesTheBrandFontNeverSvg() {
         String html = page("https://carlink.contact/");
 
         assertThat(html)
-                .contains("<img src=\"https://carlink.contact/email/carlink-logo.png\"")
+                .contains("<img src=\"cid:carlink-logo\"")
                 .contains("alt=\"CarLink\"")
                 .contains("Bricolage Grotesque")
                 .contains("family=Bricolage+Grotesque")
@@ -33,7 +33,7 @@ class EmailLayoutTest {
         assertThat(html)
                 .contains("<title>Subject &lt;x&gt;</title>")
                 .contains("Preview &amp; more")
-                .contains("https://carlink.contact/email/carlink-logo.png")
+                .contains("href=\"https://carlink.contact\"")
                 .contains("mailto:" + EmailLayout.CONTACT_EMAIL)
                 .doesNotContain("%s", "{{");
     }
