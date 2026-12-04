@@ -1,7 +1,10 @@
 package com.carlink.renewal.email;
 
+import com.carlink.common.config.CarLinkProperties;
+import com.carlink.notification.email.EmailLayout;
 import com.carlink.renewal.model.RenewalNotice;
 import com.carlink.sticker.model.PlanYear;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.time.Instant;
@@ -34,6 +37,18 @@ public class RenewalReminderEmailComposer {
             "هذا اللي لازمو يتجدّد. تخلّص كي يوصلك، و ما يتقصّ منك شي وحدو.";
     private static final String NOTE_AR = "يوصلك ملصق جديد بنفس رمز الـ QR، و ما يلزمك تفعّل شي.";
 
+    private final String site;
+
+    /** For tests and previews: links the logo to the public site. */
+    public RenewalReminderEmailComposer() {
+        this.site = EmailLayout.DEFAULT_SITE;
+    }
+
+    @Autowired
+    public RenewalReminderEmailComposer(CarLinkProperties properties) {
+        this.site = EmailLayout.site(properties.publicUrl());
+    }
+
     public EmailContent compose(String firstName, List<Item> items, String renewUrl) {
         RenewalNotice most = items.stream().map(Item::notice).max(Enum::compareTo).orElse(RenewalNotice.NONE);
         String subject = switch (most) {
@@ -61,40 +76,33 @@ public class RenewalReminderEmailComposer {
         }
         text.append('\n').append(NOTE_AR).append("\n\nCarLink\n");
 
-        String html = """
-                <!doctype html>
-                <html lang="fr">
-                <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{SUBJECT}}</title></head>
-                <body style="margin:0;padding:0;background:#f1f5f9;font-family:'Segoe UI',Arial,sans-serif;color:#0f172a;">
-                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f1f5f9;padding:32px 14px;">
-                    <tr><td align="center">
-                      <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background:#ffffff;border:1px solid #e2e8f0;border-radius:20px;overflow:hidden;">
-                        <tr><td style="background:#2563eb;padding:22px 32px;font-size:22px;font-weight:800;color:#ffffff;">Car<span style="color:#bfdbfe;">Link</span></td></tr>
-                        <tr><td style="padding:30px 32px 10px;font-size:15px;line-height:24px;">
-                          <p style="margin:0 0 12px;font-size:18px;font-weight:700;">{{HELLO_FR}}</p>
-                          <p style="margin:0 0 14px;color:#475569;">{{INTRO_FR}}</p>
-                          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;">{{ROWS_FR}}</table>
-                          <p style="margin:14px 0 22px;color:#475569;">{{NOTE_FR}}</p>
-                          <p style="margin:0 0 22px;text-align:center;"><a href="{{URL}}" style="display:inline-block;padding:13px 26px;background:#2563eb;color:#ffffff;font-weight:700;border-radius:12px;text-decoration:none;">Renouveler / جدّد توّا</a></p>
-                        </td></tr>
-                        <tr><td dir="rtl" lang="ar" align="right" style="padding:22px 32px 30px;border-top:1px solid #e2e8f0;font-size:16px;line-height:28px;">
-                          <p style="margin:0 0 10px;font-size:18px;font-weight:700;">{{HELLO_AR}}</p>
-                          <p style="margin:0 0 14px;color:#475569;">{{INTRO_AR}}</p>
-                          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" dir="rtl" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;">{{ROWS_AR}}</table>
-                          <p style="margin:14px 0 0;color:#475569;">{{NOTE_AR}}</p>
-                        </td></tr>
-                      </table>
-                    </td></tr>
-                  </table>
-                </body>
-                </html>
-                """
-                .replace("{{SUBJECT}}", escape(subject))
-                .replace("{{INTRO_FR}}", escape(INTRO_FR)).replace("{{NOTE_FR}}", escape(NOTE_FR))
-                .replace("{{INTRO_AR}}", escape(INTRO_AR)).replace("{{NOTE_AR}}", escape(NOTE_AR))
-                .replace("{{URL}}", escape(renewUrl))
-                .replace("{{HELLO_FR}}", escape(helloFr)).replace("{{HELLO_AR}}", escape(helloAr))
-                .replace("{{ROWS_FR}}", rowsFr).replace("{{ROWS_AR}}", rowsAr);
+        String button = EmailLayout.button(renewUrl, "Renouveler / جدّد توّا");
+        String content = EmailLayout.section(
+                "<p style=\"margin:0 0 4px;font-family:" + EmailLayout.FONT + ";font-size:20px;line-height:28px;"
+                        + "font-weight:800;color:" + EmailLayout.INK + ";\">" + escape(helloFr) + "</p>"
+                        + EmailLayout.paragraph(escape(INTRO_FR))
+                        + "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" "
+                        + "style=\"margin-top:18px;background:#f8fafc;border:1px solid " + EmailLayout.BORDER
+                        + ";border-radius:14px;\">" + rowsFr + "</table>"
+                        + EmailLayout.paragraph(escape(NOTE_FR))
+                        + "<div style=\"text-align:center;\">" + button.replace("margin:26px 0 0;", "margin:26px auto 0;")
+                        + "</div>",
+                "34px 36px 30px")
+                + "<tr><td dir=\"rtl\" lang=\"ar\" align=\"right\" class=\"cl-pad\" style=\"padding:26px 36px 34px;"
+                + "border-top:1px solid " + EmailLayout.BORDER + ";font-family:" + EmailLayout.FONT
+                + ";text-align:right;\">"
+                + "<p style=\"margin:0 0 4px;font-family:" + EmailLayout.FONT + ";font-size:20px;line-height:30px;"
+                + "font-weight:800;color:" + EmailLayout.INK + ";\">" + escape(helloAr) + "</p>"
+                + EmailLayout.paragraph(escape(INTRO_AR))
+                + "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" dir=\"rtl\" "
+                + "style=\"margin-top:18px;background:#f8fafc;border:1px solid " + EmailLayout.BORDER
+                + ";border-radius:14px;\">" + rowsAr + "</table>"
+                + EmailLayout.paragraph(escape(NOTE_AR))
+                + "</td></tr>";
+        String preheader = INTRO_FR;
+        String html = EmailLayout.page(new EmailLayout.Page(site, EmailLayout.Lang.FR, subject, preheader,
+                "Renouvellement", content,
+                "Vous recevez cet email car un sticker CarLink de votre compte arrive à échéance."));
         return new EmailContent(subject, html, text.toString());
     }
 
@@ -117,8 +125,10 @@ public class RenewalReminderEmailComposer {
     }
 
     private static String row(String car, String line) {
-        return "<tr><td style=\"padding:12px 18px;\"><strong>" + escape(car)
-                + "</strong><br><span style=\"color:#64748b;\">" + escape(line) + "</span></td></tr>";
+        return "<tr><td style=\"padding:12px 18px;font-family:" + EmailLayout.FONT + ";font-size:15px;line-height:22px;"
+                + "color:" + EmailLayout.INK + ";\"><strong>" + escape(car)
+                + "</strong><br><span style=\"font-size:14px;color:" + EmailLayout.SOFT + ";\">" + escape(line)
+                + "</span></td></tr>";
     }
 
     private static String escape(String s) {

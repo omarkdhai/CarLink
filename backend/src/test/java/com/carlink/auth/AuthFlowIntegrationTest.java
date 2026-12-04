@@ -21,6 +21,7 @@ import java.util.regex.Pattern;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -90,8 +91,9 @@ class AuthFlowIntegrationTest extends AbstractIntegrationTest {
                 .contains("HttpOnly", "SameSite=Strict", "Path=/api/v1/auth", "Secure");
         assertThat(refreshCookieOf(registered)).isNotBlank();
 
-        // A verification link was "emailed"
-        verify(emailSender).send(anyString(), anyString(), anyString());
+        // A verification link was "emailed" (the sticker order sent its own confirmation too)
+        verify(emailSender).sendHtml(eq("owner@example.com"), eq("Vérification de votre adresse email"),
+                anyString(), anyString());
         String verificationToken = extractToken(capturedEmailBody);
 
         // --- Verify email ---
