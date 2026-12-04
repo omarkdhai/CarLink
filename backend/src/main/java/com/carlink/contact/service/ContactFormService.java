@@ -6,8 +6,10 @@ import com.carlink.contact.model.ContactMessage;
 import com.carlink.contact.repository.ContactMessageRepository;
 import com.carlink.notification.email.EmailSender;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class ContactFormService {
@@ -37,6 +39,12 @@ public class ContactFormService {
         body.append("Subject: ").append(request.subject()).append("\n\n");
         body.append(request.message()).append('\n');
 
-        emailSender.send(to, "[CarLink] " + request.subject(), body.toString());
+        // The message is already saved above; a mail outage must not show the
+        // visitor an error (they would just send it again).
+        try {
+            emailSender.send(to, "[CarLink] " + request.subject(), body.toString());
+        } catch (RuntimeException ex) {
+            log.warn("Could not forward a contact form message by email ({})", ex.getClass().getSimpleName());
+        }
     }
 }

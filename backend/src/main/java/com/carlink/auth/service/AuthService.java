@@ -135,7 +135,23 @@ public class AuthService {
         emailVerificationTokenRepository.save(token);
         var content = verificationEmailComposer.compose(user.getFirstName(), verificationUrl(raw),
                 properties.email().tokenExpiryMinutes());
-        emailSender.sendHtml(user.getEmail(), content.subject(), content.html(), content.text());
+        // A mail outage must not cancel the sign-up: the account works without
+        // verification, so the owner keeps access and the failure is logged.
+        sendQuietly("verification",
+                () -> emailSender.sendHtml(user.getEmail(), content.subject(), content.html(), content.text()));
+    }
+
+    /**
+     * Sends an email without letting a delivery failure reach the caller.
+     * The log names the kind of email and the exception type only: never the
+     * address, the link or the token (security plan S-16).
+     */
+    private void sendQuietly(String kind, Runnable send) {
+        try {
+            send.run();
+        } catch (RuntimeException ex) {
+            log.warn("Could not send the {} email ({})", kind, ex.getClass().getSimpleName());
+        }
     }
 
     // ---------- Verify email ----------
@@ -264,9 +280,11 @@ public class AuthService {
                     nowPlus(Duration.ofMinutes(properties.email().tokenExpiryMinutes())));
             passwordResetTokenRepository.save(token);
             var content = passwordResetEmailComposer.compose(user.getFirstName(), resetUrl(raw), (int) properties.email().tokenExpiryMinutes());
-            emailSender.sendHtml(user.getEmail(), content.subject(), content.html(), content.text());
+            sendQuietly("password reset",
+                    () -> emailSender.sendHtml(user.getEmail(), content.subject(), content.html(), content.text()));
         });
-        // Identical answer whether or not the account exists.
+        // Identical answer whether or not the account exists, and whether or
+        // not the mail went out: a failure must not reveal that it does.
     }
 
     @Transactional
