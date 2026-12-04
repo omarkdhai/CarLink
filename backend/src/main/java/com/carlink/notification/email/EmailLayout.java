@@ -11,9 +11,10 @@ import java.time.ZoneId;
  * <p>Email clients are not browsers, so the markup stays conservative: tables
  * for layout, inline styles, no SVG and no scripts.</p>
  * <ul>
- *   <li><b>Logo</b>: a PNG served by the site ({@code /email/carlink-logo.png}),
- *   because Gmail and Outlook drop inline SVG. When images are blocked the alt
- *   text still reads "CarLink" in the brand colours.</li>
+ *   <li><b>Logo</b>: a PNG embedded in the message itself ({@code cid:} inline
+ *   attachment, added by {@link SmtpEmailSender}). Gmail and Outlook drop inline
+ *   SVG, and Zoho, Outlook and Apple Mail privacy mode block images loaded from
+ *   the web until the reader clicks "display", so a hosted URL is not enough.</li>
  *   <li><b>Font</b>: Bricolage Grotesque, as in the app, with Rubik for Arabic
  *   (Bricolage has no Arabic letters). Apple Mail, iOS, Samsung and Thunderbird
  *   load it; Gmail and Outlook ignore web fonts and use the system fallback.</li>
@@ -37,6 +38,10 @@ public final class EmailLayout {
     /** Used when no site address is configured (unit tests, previews). */
     public static final String DEFAULT_SITE = "https://carlink.contact";
     public static final String CONTACT_EMAIL = "hello@carlink.contact";
+
+    /** Content-ID of the embedded logo; the PNG is on the classpath at {@link #LOGO_RESOURCE}. */
+    public static final String LOGO_CID = "carlink-logo";
+    public static final String LOGO_RESOURCE = "email/carlink-logo.png";
 
     private static final ZoneId TUNIS = ZoneId.of("Africa/Tunis");
 
@@ -118,7 +123,7 @@ public final class EmailLayout {
                               <table role="presentation" width="100%%" cellpadding="0" cellspacing="0" border="0">
                                 <tr>
                                   <td align="left" valign="middle">
-                                    <a href="%s" target="_blank" style="text-decoration:none;"><img src="%s/email/carlink-logo.png" width="150" height="34" alt="CarLink" style="display:block;width:150px;height:34px;border:0;font-family:%s;font-size:26px;line-height:34px;font-weight:800;color:%s;"></a>
+                                    <a href="%s" target="_blank" style="text-decoration:none;"><img src="cid:%s" width="150" height="34" alt="CarLink" style="display:block;width:150px;height:34px;border:0;font-family:%s;font-size:26px;line-height:34px;font-weight:800;color:%s;"></a>
                                   </td>
                                   <td align="right" valign="middle" class="cl-eyebrow" style="font-family:%s;font-size:10px;line-height:14px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:%s;white-space:nowrap;">%s</td>
                                 </tr>
@@ -150,7 +155,7 @@ public final class EmailLayout {
                 BORDER, FONT, INK,
                 BRAND,
                 BORDER,
-                esc(site), esc(site), FONT, INK,
+                esc(site), LOGO_CID, FONT, INK,
                 FONT, BRAND, esc(p.eyebrow()),
                 p.content(),
                 BORDER, FONT,
