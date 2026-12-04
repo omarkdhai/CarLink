@@ -12,6 +12,7 @@ import com.carlink.auth.dto.VerifyEmailRequest;
 import com.carlink.auth.model.EmailVerificationToken;
 import com.carlink.auth.model.PasswordResetToken;
 import com.carlink.auth.email.PasswordResetEmailComposer;
+import com.carlink.auth.email.VerificationEmailComposer;
 import com.carlink.auth.model.RefreshToken;
 import com.carlink.auth.repository.EmailVerificationTokenRepository;
 import com.carlink.auth.repository.PasswordResetTokenRepository;
@@ -79,7 +80,7 @@ class AuthServiceTest {
         authService = new AuthService(
                 userRepository, refreshTokenRepository, emailVerificationTokenRepository,
                 passwordResetTokenRepository, passwordEncoder, jwtService,
-                tokenGenerator, emailSender, new PasswordResetEmailComposer(), properties, loginAttemptService,
+                tokenGenerator, emailSender, new PasswordResetEmailComposer(), new VerificationEmailComposer(), properties, loginAttemptService,
                 stickerRepository, new SessionInvalidator(refreshTokenRepository, new SessionStateCache(userRepository), EVENTS),
                 new PasswordPolicy(new BreachedPasswordChecker(false, "http://127.0.0.1:9/")), EVENTS);
     }
@@ -125,7 +126,7 @@ class AuthServiceTest {
         assertThat(response.refreshToken()).isNotBlank();
         assertThat(response.user().email()).isEqualTo("owner@example.com");
         assertThat(response.user().role()).isEqualTo("USER");
-        verify(emailSender).send(anyString(), anyString(), anyString());
+        verify(emailSender).sendHtml(anyString(), anyString(), anyString(), anyString());
         verify(refreshTokenRepository).save(any(RefreshToken.class));
     }
 
@@ -260,7 +261,7 @@ class AuthServiceTest {
         AuthService service = new AuthService(
                 userRepository, refreshTokenRepository, emailVerificationTokenRepository,
                 passwordResetTokenRepository, spyEncoder, new JwtService(properties),
-                tokenGenerator, emailSender, new PasswordResetEmailComposer(), properties, loginAttemptService,
+                tokenGenerator, emailSender, new PasswordResetEmailComposer(), new VerificationEmailComposer(), properties, loginAttemptService,
                 stickerRepository, new SessionInvalidator(refreshTokenRepository, new SessionStateCache(userRepository), EVENTS),
                 new PasswordPolicy(new BreachedPasswordChecker(false, "http://127.0.0.1:9/")), EVENTS);
         when(userRepository.findByEmailIgnoreCase("ghost@example.com")).thenReturn(Optional.empty());
