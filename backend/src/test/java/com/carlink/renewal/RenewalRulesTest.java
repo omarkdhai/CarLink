@@ -69,20 +69,20 @@ class RenewalRulesTest {
     }
 
     @Test
-    void reminderIsInFrenchAndArabicAndEscapesOwnerText() {
+    void reminderIsInEnglishAndEscapesOwnerText() {
         Instant until = END.plus(Duration.ofDays(30));
         var mail = new RenewalReminderEmailComposer().compose("Sami <b>",
                 List.of(new Item("Clio & Co", RenewalNotice.WEEK_LEFT, END, until),
                         new Item("RAV4", RenewalNotice.ENDED, END, until)),
                 "https://carlink.test/stickers/renew");
 
-        assertThat(mail.subject()).isEqualTo("CarLink : une année est terminée, pensez à renouveler");
+        assertThat(mail.subject()).isEqualTo("CarLink: your year has ended, time to renew");
         assertThat(mail.html())
-                .contains("Sami &lt;b&gt;", "Clio &amp; Co", "valable jusqu&#39;au 15 juin 2027",
-                        "alertes actives jusqu&#39;au 15 juillet 2027", "15/06/2027",
-                        "https://carlink.test/stickers/renew")
-                .doesNotContain("<b>", "{{", "—");
-        assertThat(mail.text()).contains("Clio & Co : valable jusqu'au 15 juin 2027", "بنفس رمز الـ QR")
+                .contains("<html lang=\"en\"", "Hello Sami &lt;b&gt;,", "Clio &amp; Co",
+                        "valid until 15 June 2027", "alerts active until 15 July 2027",
+                        "Renew my sticker", "https://carlink.test/stickers/renew")
+                .doesNotContain("<b>", "{{", "—", "Bonjour", "عسلامة");
+        assertThat(mail.text()).contains("Clio & Co: valid until 15 June 2027", "same QR code")
                 .doesNotContain("—");
     }
 }

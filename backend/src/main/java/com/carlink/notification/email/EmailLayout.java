@@ -50,8 +50,7 @@ public final class EmailLayout {
 
     /** Footer and header wording for the email's language. */
     public enum Lang {
-        EN("en", "Anonymous contact by QR code", "Questions? Write to"),
-        FR("fr", "Contact anonyme par QR code", "Une question ? Écrivez à");
+        EN("en", "Anonymous contact by QR code", "Questions? Write to");
 
         final String code;
         final String tagline;
