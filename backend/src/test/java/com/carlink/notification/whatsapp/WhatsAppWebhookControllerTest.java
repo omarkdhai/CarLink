@@ -46,6 +46,16 @@ class WhatsAppWebhookControllerTest {
     }
 
     @Test
+    void failureTitleIsLoggedAsPlainShortText() {
+        assertThat(WhatsAppWebhookController.safeTitle("Business eligibility payment issue"))
+                .isEqualTo("Business eligibility payment issue");
+        assertThat(WhatsAppWebhookController.safeTitle("bad\n<script>\u0000x"))
+                .doesNotContain("\n", "<", ">")
+                .isEqualTo("bad script x");
+        assertThat(WhatsAppWebhookController.safeTitle("a".repeat(300))).hasSize(120);
+    }
+
+    @Test
     void sentStatusAndIncomingMessagesChangeNothing() {
         post(statusCall("wamid.3", "sent", ""), true);
         post("{\"entry\":[{\"changes\":[{\"value\":{\"messages\":[{\"from\":\"21612345678\",\"text\":{\"body\":\"ok\"}}]}}]}]}", true);

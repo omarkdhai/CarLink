@@ -13,7 +13,7 @@
 
     <groupId>com.carlink</groupId>
     <artifactId>carlink-backend</artifactId>
-    <version>1.1.5</version>
+    <version>1.1.6</version>
     <name>carlink-backend</name>
     <description>Anonymous QR-based vehicle owner contact platform</description>
 

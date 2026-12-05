@@ -95,6 +95,12 @@ public class WhatsAppWebhookController {
         return ResponseEntity.ok().build();
     }
 
+    /** Meta's error title, trimmed and stripped of anything but plain text, for the log. */
+    static String safeTitle(String title) {
+        String plain = title.replaceAll("[^A-Za-z0-9 .,:;()'/-]", " ").replaceAll("\\s+", " ").strip();
+        return plain.length() > 120 ? plain.substring(0, 120) : plain;
+    }
+
     private boolean apply(JsonNode status) {
         String id = status.path("id").asString("");
         String value = status.path("status").asString("").toLowerCase(Locale.ROOT);
@@ -108,8 +114,14 @@ public class WhatsAppWebhookController {
             case "read" -> outcome = DeliveryStatus.READ;
             case "failed" -> {
                 outcome = DeliveryStatus.FAILED;
-                JsonNode code = status.path("errors").path(0).path("code");
+                JsonNode first = status.path("errors").path(0);
+                JsonNode code = first.path("code");
                 error = code.isMissingNode() || code.isNull() ? "WA_FAILED" : "WA_" + code.asInt();
+                // Meta's code and title explain why a message never reached the
+                // phone (payment, template, recipient...). Neither holds the
+                // number or the message, so they are safe to log.
+                log.warn("[WHATSAPP] delivery failed: {} ({})", error,
+                        safeTitle(first.path("title").asString("")));
             }
             default -> {
                 return false;                         // "sent" adds nothing to accepted
