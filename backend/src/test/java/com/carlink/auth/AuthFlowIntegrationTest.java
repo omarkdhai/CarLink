@@ -92,7 +92,7 @@ class AuthFlowIntegrationTest extends AbstractIntegrationTest {
         assertThat(refreshCookieOf(registered)).isNotBlank();
 
         // A verification link was "emailed" (the sticker order sent its own confirmation too)
-        verify(emailSender).sendHtml(eq("owner@example.com"), eq("Vérification de votre adresse email"),
+        verify(emailSender).sendHtml(eq("owner@example.com"), eq("Confirm your email address"),
                 anyString(), anyString());
         String verificationToken = extractToken(capturedEmailBody);
 

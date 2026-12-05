@@ -53,18 +53,18 @@ class EmailLayoutTest {
     }
 
     @Test
-    void verificationIsNowAnHtmlEmailInFrench() {
+    void verificationIsAnHtmlEmailInEnglish() {
         var mail = new VerificationEmailComposer().compose("Amel", "https://carlink.test/verify-email?token=xyz", 1440);
 
-        assertThat(mail.subject()).isEqualTo("Vérification de votre adresse email");
+        assertThat(mail.subject()).isEqualTo("Confirm your email address");
         assertThat(mail.html())
-                .contains("<html lang=\"fr\"")
-                .contains("Bonjour Amel,")
-                .contains("Confirmer mon adresse email")
+                .contains("<html lang=\"en\"")
+                .contains("Hello Amel,")
+                .contains("Confirm my email address")
                 .contains("href=\"https://carlink.test/verify-email?token=xyz\"")
-                .contains("24 heures");
+                .contains("24 hours");
         assertThat(mail.text())
-                .startsWith("Bonjour Amel,")
+                .startsWith("Hello Amel,")
                 .contains("https://carlink.test/verify-email?token=xyz");
     }
 }
