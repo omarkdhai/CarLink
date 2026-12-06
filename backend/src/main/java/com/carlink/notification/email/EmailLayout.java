@@ -15,16 +15,16 @@ import java.time.ZoneId;
  *   attachment, added by {@link SmtpEmailSender}). Gmail and Outlook drop inline
  *   SVG, and Zoho, Outlook and Apple Mail privacy mode block images loaded from
  *   the web until the reader clicks "display", so a hosted URL is not enough.</li>
- *   <li><b>Font</b>: Bricolage Grotesque, as in the app, with Rubik for Arabic
- *   (Bricolage has no Arabic letters). Apple Mail, iOS, Samsung and Thunderbird
+ *   <li><b>Font</b>: Bricolage Grotesque, as in the app, with Changa SemiBold for
+ *   Arabic (Bricolage has no Arabic letters). Apple Mail, iOS, Samsung and Thunderbird
  *   load it; Gmail and Outlook ignore web fonts and use the system fallback.</li>
  * </ul>
  */
 public final class EmailLayout {
 
-    /** Bricolage for Latin text, Rubik for Arabic, then system fonts. */
+    /** Bricolage for Latin text, Changa SemiBold for Arabic, then system fonts. */
     public static final String FONT =
-            "'Bricolage Grotesque','Rubik','Segoe UI',Helvetica,Arial,sans-serif";
+            "'Bricolage Grotesque','Changa','Segoe UI',Helvetica,Arial,sans-serif";
 
     public static final String INK = "#0f172a";
     public static final String BODY = "#475569";
@@ -93,9 +93,9 @@ public final class EmailLayout {
                   <title>%s</title>
                   <!--[if mso]><style>*{font-family:Arial,sans-serif!important}</style><![endif]-->
                   <link rel="preconnect" href="https://fonts.googleapis.com">
-                  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&amp;family=Rubik:wght@400..800&amp;display=swap" rel="stylesheet">
+                  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&amp;family=Changa:wght@600&amp;display=swap" rel="stylesheet">
                   <style>
-                    @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Rubik:wght@400..800&display=swap');
+                    @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Changa:wght@600&display=swap');
                     body,table,td,a{-webkit-text-size-adjust:100%%;-ms-text-size-adjust:100%%}
                     table,td{mso-table-lspace:0;mso-table-rspace:0}
                     img{border:0;outline:none;text-decoration:none;-ms-interpolation-mode:bicubic}
