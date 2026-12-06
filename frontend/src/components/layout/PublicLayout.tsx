@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { LayoutGrid, LogIn, Menu, ShoppingBag, X } from 'lucide-react'
+import { LayoutGrid, LogIn, Mail, Menu, Phone, ShoppingBag, X } from 'lucide-react'
+import { FacebookIcon, InstagramIcon, TikTokIcon } from '@/components/shared/BrandIcons'
 import { Logo } from '@/components/layout/Logo'
 import { LanguageSwitcher } from '@/components/shared/LanguageSwitcher'
 import { PageTransition } from '@/components/shared/PageTransition'
@@ -19,6 +20,16 @@ const NAV_LINKS = [
 
 const FOOTER_LABEL = 'mb-2 sm:mb-3 text-xs font-semibold uppercase tracking-[0.12em] text-primary/80 rtl:tracking-normal'
 const FOOTER_LINK = 'inline-flex min-h-8 items-center py-0.5 text-[13px] leading-snug sm:min-h-9 sm:text-sm text-heading transition-colors hover:text-primary'
+
+/** Public contact details shown in the footer. */
+const CONTACT_EMAIL = 'hello@carlink.contact'
+const CONTACT_PHONE = '+21646304063'
+const CONTACT_PHONE_DISPLAY = '+216 46 304 063'
+const SOCIALS = [
+  { network: 'Instagram', href: 'https://www.instagram.com/carlink.contact', Icon: InstagramIcon },
+  { network: 'TikTok', href: 'https://www.tiktok.com/@carlink.contact', Icon: TikTokIcon },
+  { network: 'Facebook', href: 'https://www.facebook.com/share/18bxFmcJRM/', Icon: FacebookIcon },
+] as const
 
 /** Centered marketing links (desktop). Client-side links with an active state. */
 function LandingNav() {
@@ -221,7 +232,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                 {t('navbar.order')}
               </Link>
             </div>
-            <div className="grid grid-cols-3 gap-4 sm:gap-8">
+            <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-4 sm:gap-8">
             <FooterColumn
               title={t('footer.pagesTitle')}
               links={[
@@ -246,6 +257,35 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                 { to: '/communication', label: t('footer.commsLink') },
               ]}
             />
+            <div>
+              <p className={FOOTER_LABEL}>{t('footer.contactTitle')}</p>
+              <div className="flex flex-col">
+                <a href={`mailto:${CONTACT_EMAIL}`} className={cn(FOOTER_LINK, 'gap-2 break-all')}>
+                  <Mail className="h-4 w-4 shrink-0 text-muted-fg" aria-hidden />
+                  {CONTACT_EMAIL}
+                </a>
+                <a href={`tel:${CONTACT_PHONE}`} className={cn(FOOTER_LINK, 'gap-2 tabular-nums')}>
+                  <Phone className="h-4 w-4 shrink-0 text-muted-fg" aria-hidden />
+                  <span dir="ltr">{CONTACT_PHONE_DISPLAY}</span>
+                </a>
+              </div>
+              <p className={cn(FOOTER_LABEL, 'mt-4')}>{t('footer.followUs')}</p>
+              <div className="flex gap-2">
+                {SOCIALS.map(({ network, href, Icon }) => (
+                  <a
+                    key={network}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={t('footer.socialOn', { network })}
+                    title={network}
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border text-heading transition-colors hover:border-primary hover:bg-primary-soft hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  >
+                    <Icon className="h-4 w-4" />
+                  </a>
+                ))}
+              </div>
+            </div>
             </div>
           </div>
           <p className="mt-8 border-t border-border pt-5 text-xs text-muted-fg tabular-nums sm:mt-10 sm:pt-6 sm:text-sm">
