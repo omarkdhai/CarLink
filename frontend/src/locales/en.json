@@ -34,7 +34,7 @@
   },
   "app": {
     "name": "CarLink",
-    "tagline": "QR contact between drivers"
+    "tagline": "They reach you, without knowing your number"
   },
   "navbar": {
     "home": "Home",
@@ -1044,7 +1044,7 @@
     "faq4A": "Plans start at {{price}} TND for a single vehicle, with packages for multiple vehicles and businesses. See the Pricing page for details.",
     "faq5Q": "Can I turn off my sticker?",
     "faq5A": "Yes, anytime. Release it from your account and nobody can send you alerts with it. You can activate it again later with its code, and it keeps the same end date.",
-    "footerTagline": "QR contact between drivers.",
+    "footerTagline": "They reach you, without knowing your number.",
     "legalPrivacyTitle": "Privacy & Security Policy",
     "legalPrivacySubtitle": "How CarLink protects your data and your privacy.",
     "legalPrivacyUpdated": "Last updated: December 2026",
@@ -1225,7 +1225,10 @@
     "privacyLink": "Privacy & Security",
     "termsLink": "Terms of Use",
     "commsLink": "Communication Policy",
-    "rightsReserved": "All rights reserved."
+    "rightsReserved": "All rights reserved.",
+    "contactTitle": "Contact",
+    "followUs": "Follow us",
+    "socialOn": "CarLink on {{network}}"
   },
   "about": {
     "badge": "Our story",
