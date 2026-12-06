@@ -34,7 +34,7 @@
   },
   "app": {
     "name": "CarLink",
-    "tagline": "Le contact QR entre automobilistes"
+    "tagline": "On vous contacte, sans connaître votre numéro"
   },
   "navbar": {
     "home": "Accueil",
@@ -1064,7 +1064,7 @@
     "faq4A": "Les formules commencent à {{price}} TND pour un véhicule, avec des packs pour plusieurs véhicules et pour les entreprises. Voir la page Tarifs.",
     "faq5Q": "Puis-je désactiver mon sticker ?",
     "faq5A": "Oui, à tout moment. Libérez-le depuis votre compte et personne ne pourra plus vous envoyer d'alerte avec. Vous pourrez le réactiver plus tard avec son code, et il garde la même date de fin.",
-    "footerTagline": "Le contact QR entre automobilistes.",
+    "footerTagline": "On vous contacte, sans connaître votre numéro.",
     "legalPrivacyTitle": "Politique de confidentialité et de sécurité",
     "legalPrivacySubtitle": "Comment CarLink protège vos données et votre vie privée.",
     "legalPrivacyUpdated": "Dernière mise à jour : décembre 2026",
@@ -1245,7 +1245,10 @@
     "privacyLink": "Confidentialité & sécurité",
     "termsLink": "Conditions d'utilisation",
     "commsLink": "Politique de communication",
-    "rightsReserved": "Tous droits réservés."
+    "rightsReserved": "Tous droits réservés.",
+    "contactTitle": "Contact",
+    "followUs": "Suivez-nous",
+    "socialOn": "CarLink sur {{network}}"
   },
   "about": {
     "badge": "Notre histoire",
