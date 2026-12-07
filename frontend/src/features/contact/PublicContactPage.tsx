@@ -12,6 +12,7 @@ import { publicQrApi, publicQrQueryKeys } from '@/services/publicQrApi'
 import { toApiError } from '@/services/errors'
 import { http } from '@/services/apiClient'
 import StickerActivation from '@/features/stickers/StickerActivation'
+import { LanguageSwitcher } from '@/components/shared/LanguageSwitcher'
 import type { AlertDeliveryStatus, ReportReason } from '@/types'
 import { SuccessMark } from '@/components/shared/SuccessMark'
 import { useCaptcha } from '@/components/shared/useCaptcha'
@@ -205,7 +206,7 @@ export default function PublicContactPage() {
     return (
       <Shell>
         <Card>
-          <Logo link={false} className="justify-center" />
+          <div className="flex justify-center"><Logo link={false} /></div>
           <div className="mt-6 text-center">
             <div className="mx-auto h-14 w-14 rounded-full bg-warning-soft text-warning flex items-center justify-center mb-4">
               <ShieldAlert className="h-7 w-7" aria-hidden />
@@ -224,7 +225,7 @@ export default function PublicContactPage() {
     return (
       <Shell>
         <Card>
-          <Logo link={false} className="justify-center" />
+          <div className="flex justify-center"><Logo link={false} /></div>
           <div className="mt-6 text-center">
             <div className="mx-auto h-14 w-14 rounded-full bg-warning-soft text-warning flex items-center justify-center mb-4">
               <ShieldAlert className="h-7 w-7" aria-hidden />
@@ -249,7 +250,7 @@ export default function PublicContactPage() {
     return (
       <Shell>
         <Card>
-          <Logo link={false} className="justify-center" />
+          <div className="flex justify-center"><Logo link={false} /></div>
           <div className="mt-6 text-center">
             <DeliveryOutcome
               status={deliveryStatus ?? 'SENT'}
@@ -285,7 +286,7 @@ export default function PublicContactPage() {
   return (
     <Shell>
       <Card>
-        <Logo link={false} className="justify-center" />
+        <div className="flex justify-center"><Logo link={false} /></div>
 
         <div className="mt-6 text-center">
           <h1 className="text-2xl font-bold text-heading leading-tight">{t('contact.scanTitle')}</h1>
@@ -460,7 +461,13 @@ function StepNumber({ n }: { n: number }) {
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-dvh bg-gradient-to-b from-primary-soft/60 to-background flex items-center justify-center p-4">
-      <div className="w-full max-w-md">{children}</div>
+      <div className="w-full max-w-md">
+        {/* Visitors scanning a sticker may not read Arabic, the default. */}
+        <div className="mb-3 flex justify-end">
+          <LanguageSwitcher />
+        </div>
+        {children}
+      </div>
     </div>
   )
 }
