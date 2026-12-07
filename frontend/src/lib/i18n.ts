@@ -5,20 +5,35 @@ import en from '@/locales/en.json'
 import ar from '@/locales/ar.json'
 
 /**
- * Internationalization — French is the default language.
- * Architecture supports Arabic (RTL) later via i18next; the `dir` attribute
- * is set on <html> by App.tsx based on the active language.
+ * Internationalization: Arabic is the default language for a first visit.
+ * A language the visitor picked in the switcher is remembered in
+ * localStorage ('carlink.lang') and wins on later visits. Arabic is RTL; the
+ * `lang` and `dir` attributes of <html> follow the active language.
  */
 export const SUPPORTED_LANGUAGES = [
+  { code: 'ar', label: 'العربية', short: 'AR' },
   { code: 'fr', label: 'Français', short: 'FR' },
   { code: 'en', label: 'English', short: 'EN' },
-  { code: 'ar', label: 'Arabic', short: 'AR' },
 ] as const
 
 export type LanguageCode = (typeof SUPPORTED_LANGUAGES)[number]['code']
 
-const saved = localStorage.getItem('carlink.lang') as LanguageCode | null
-const detected = saved ?? 'fr'
+export const DEFAULT_LANGUAGE: LanguageCode = 'ar'
+
+/** The visitor's remembered choice if it is a supported language, else Arabic. */
+export function pickLanguage(saved: string | null): LanguageCode {
+  return SUPPORTED_LANGUAGES.some((l) => l.code === saved) ? (saved as LanguageCode) : DEFAULT_LANGUAGE
+}
+
+function readSaved(): string | null {
+  try {
+    return localStorage.getItem('carlink.lang')
+  } catch {
+    return null // storage blocked (private mode, strict settings)
+  }
+}
+
+const detected = pickLanguage(readSaved())
 
 i18n.use(initReactI18next).init({
   resources: {
