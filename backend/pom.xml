@@ -157,12 +157,12 @@
         <dependency>
             <groupId>com.telnyx.sdk</groupId>
             <artifactId>telnyx</artifactId>
-            <version>6.98.0</version>
+            <version>6.99.0</version>
         </dependency>
         <dependency>
             <groupId>com.telnyx.sdk</groupId>
             <artifactId>telnyx-client-okhttp</artifactId>
-            <version>6.98.0</version>
+            <version>6.99.0</version>
         </dependency>
 
         <!-- Lombok -->
