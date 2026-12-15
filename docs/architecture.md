@@ -22,9 +22,12 @@ com.carlink
 ├── qr            → secure token + QR image generation/lifecycle
 ├── contact       → public "contact us" form (delivered to the business mailbox)
 ├── conversation  → Conversation / Message persistence & expiry
-├── order         → guest sticker orders (QR purchase flow)
+├── order         → guest sticker orders (QR purchase flow) + shared pricing
+├── promo         → promo codes: admin CRUD, public check, atomic redeem at checkout
 ├── sticker       → sticker issuance + owner activation
-├── notification  → delivery abstractions (email, contact channel) + adapters
+├── renewal       → yearly plan, grace period, renewal orders, reminder e-mails
+├── notification  → delivery abstractions (email, SMS, WhatsApp) + adapters
+├── privacy       → phone-number encryption at rest, data retention
 ├── admin         → admin dashboard endpoints & stats
 ├── security      → JWT filter, rate limiting, anti-spam, CORS
 └── common        → shared config, exceptions, DTOs, base entities
@@ -87,6 +90,31 @@ DELIVERED when one channel reached the owner, SENT while one waits, FAILED only
 when all failed. SMS reports are polled (TunisieSMS); WhatsApp reports arrive on
 a signed webhook. The visitor no longer picks a channel.
 
+Transactional e-mail goes through `SmtpEmailSender`; production points it at
+Resend's SMTP relay (`smtp.resend.com:587`). Every message is built on
+`EmailLayout` (English, inline `cid:` logo), see docs/deployment.md §2.
+
+### Order pricing and promo codes
+`OrderPricing` is the single place that prices an order: the subtotal of the
+packs, the promo discount (percent of the eligible packs, rounded half-up to
+2 decimals) and the fixed 7 TND delivery fee. The public
+check (`PublicPromoCodeController`) and checkout (`OrderService.create`) both
+use it, so the price the buyer sees is the price stored.
+
+`PromoCodeService` is used two ways:
+
+- `check(code, items)` is read-only: it returns the discount or a
+  `PROMO_*` error for display.
+- `redeem(code, items)` runs inside the order's transaction and claims one use
+  with a conditional `UPDATE ... WHERE active AND valid_from <= now < valid_until
+  AND (max_uses IS NULL OR used_count < max_uses)`. Zero rows updated means the
+  code was taken or expired meanwhile, and the order is refused. If anything
+  later fails, the rollback returns the use.
+
+Only the `SINGLE` and `DOUBLE` packs are eligible (`OrderPricing.PROMO_PACKAGES`).
+Validity dates are entered as days in `Africa/Tunis` and stored as instants,
+with `valid_until` exclusive (the end of the last day).
+
 ### Security posture
 - Stateless JWT (`SessionCreationPolicy.STATELESS`).
 - BCrypt(12) password hashing.
@@ -103,6 +131,8 @@ a signed webhook. The visitor no longer picks a channel.
 - `vehicles 1—N qr_codes` (at most one ACTIVE per vehicle)
 - `vehicles 1—N conversations`
 - `conversations 1—N messages`
+- `promo_codes 1—N orders` (`orders.promo_code_id`, set to null if a code row is ever removed;
+  the order keeps the code text and `discount_amount`)
 - `users 1—N refresh_tokens / password_reset_tokens / email_verification_tokens`
 
 Schema is Flyway-only (`ddl-auto: validate`). `V1__init.sql` holds the base DDL
@@ -116,7 +146,9 @@ is what keeps entities in sync with the migrations.
 ┌────────┐    HTTPS     ┌──────────────┐      ┌──────────┐
 │ Phone/ │ ───────────► │ nginx/CDN    │ ───► │ backend  │ ──► PostgreSQL
 │ owner  │              │ static+build │      │ (Spring) │ ──► Redis
-└────────┘              └──────────────┘      └──────────┘ ──► SMTP
+└────────┘              └──────────────┘      └──────────┘ ──► Resend (SMTP)
+                                                                  ──► TunisieSMS (SMS)
+                                                                  ──► Meta (WhatsApp)
 ```
 
 Running pieces:

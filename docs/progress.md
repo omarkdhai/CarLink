@@ -511,3 +511,42 @@ Commit: `dabcb72`.
   message was accepted by `smtp.gmail.com` (the first attempt exposed a real bug
   — `MimeMessageHelper` must be constructed with `multipart=true` to set
   alternative text). 227 backend tests pass.
+## Production launch and after (December 2026)
+
+### Email moves to Resend
+
+- Brevo's account verification could not be completed, so transactional mail
+  moved to **Resend** (SMTP `smtp.resend.com:587`, sending-only key, subdomain
+  `mail.carlink.contact` verified with SPF, DKIM and MX, EU region, tracking off).
+  No code change: `SmtpEmailSender` only needed new environment values.
+- **Branded emails (from v1.1.3).** A shared `EmailLayout` gives every
+  message the logo, Bricolage Grotesque headings and one footer. The logo is
+  embedded inline (`cid:carlink-logo`) because Zoho blocked the remote image.
+  All emails are now in English.
+- v1.1.3 also fixed the password-reset `500` on the settings page.
+
+### WhatsApp in production
+
+- The test number was replaced by the business number on a production
+  WhatsApp account, with the Meta app published (Live).
+- The `carlink_alert` template was re-worded as purely transactional after Meta
+  classified the first version as Marketing, and approved as Utility.
+- Sends failed with error 10 until the system user got **full** access to the
+  messaging account; failures are now logged as `WA_<code> (<title>)` (v1.1.6).
+  See `docs/whatsapp.md`.
+
+### Promo codes (v1.2.0)
+
+- New `promo` module and `V19__promo_codes.sql`. The admin creates codes in
+  Admin → Promo codes: 1 to 90% off, valid days in Tunisia time, optional
+  usage limit, typed or generated. Every change is audited.
+- The order page has a promo field with **Apply**: the discount (single sticker
+  and pack of 2 only, never delivery) and the crossed-out old total show
+  before the order is placed. Refusals explain why, in the buyer's language.
+- `OrderPricing` now prices both the check and the checkout. The code is
+  redeemed with one conditional `UPDATE` inside the order transaction, so the
+  last use cannot be taken twice and a failed order returns it.
+- The confirmation email, the order screen and the admin order details show
+  the code and the discount.
+- Tests: 12 rule tests, 2 end-to-end tests on Postgres, frontend field tests;
+  516 backend and 45 frontend tests pass.
