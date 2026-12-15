@@ -28,7 +28,7 @@ import java.util.Optional;
  * <p>The API accepts GET or POST with the same parameters. This sender always
  * POSTs a form body, so the API key and the owner's number are never part of a
  * URL — they cannot end up in a proxy log, an access log or an exception
- * message (CLAUDE.md: phone numbers are never embedded in URLs).</p>
+ * message (docs/security.md: phone numbers are never embedded in URLs).</p>
  *
  * <p>Replies (verified against the live API): HTTP 200 and
  * {@code [{"message_id": "...", "status_code": 200, ...}]} on success; on error
