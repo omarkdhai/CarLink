@@ -17,5 +17,9 @@ public record OrderResponse(
         Instant createdAt,
         List<OrderItemView> items,
         /** DARK or LIGHT. */
-        String stickerStyle
+        String stickerStyle,
+        /** The promo code used, or null. */
+        String promoCode,
+        /** Taken off the sticker price by the promo code (0 without one); already in totalAmount. */
+        BigDecimal discountAmount
 ) {}

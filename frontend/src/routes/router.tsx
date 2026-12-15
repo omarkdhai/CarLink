@@ -44,6 +44,7 @@ const AdminOverviewPage = lazy(() => import('@/features/admin/AdminOverviewPage'
 const AdminUsersPage = lazy(() => import('@/features/admin/AdminUsersPage'))
 const AdminVehiclesPage = lazy(() => import('@/features/admin/AdminVehiclesPage'))
 const AdminOrdersPage = lazy(() => import('@/features/admin/AdminOrdersPage'))
+const AdminPromoCodesPage = lazy(() => import('@/features/admin/AdminPromoCodesPage'))
 const AdminContactsPage = lazy(() => import('@/features/admin/AdminContactsPage'))
 const AdminQrCodesPage = lazy(() => import('@/features/admin/AdminQrCodesPage'))
 const AdminReportsPage = lazy(() => import('@/features/admin/AdminReportsPage'))
@@ -243,6 +244,7 @@ export function AppRouter() {
         <Route path="/admin/users" element={withLoader(<AdminUsersPage />)} />
         <Route path="/admin/vehicles" element={withLoader(<AdminVehiclesPage />)} />
         <Route path="/admin/orders" element={withLoader(<AdminOrdersPage />)} />
+        <Route path="/admin/promo-codes" element={withLoader(<AdminPromoCodesPage />)} />
         <Route path="/admin/contacts" element={withLoader(<AdminContactsPage />)} />
         <Route path="/admin/qr-codes" element={withLoader(<AdminQrCodesPage />)} />
         <Route path="/admin/reports" element={withLoader(<AdminReportsPage />)} />

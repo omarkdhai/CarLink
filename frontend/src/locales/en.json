@@ -73,7 +73,8 @@
     "badge_one": "{{count}} new",
     "badge_other": "{{count}} new",
     "backToSite": "Back to the website",
-    "orders": "My purchases"
+    "orders": "My purchases",
+    "adminPromoCodes": "Promo codes"
   },
   "auth": {
     "loginTitle": "Sign in",
@@ -316,7 +317,16 @@
     "styleLight": "Light",
     "styleLightHint": "White with a navy footer",
     "styleRow": "Design",
-    "styleChange": "Change"
+    "styleChange": "Change",
+    "promo": {
+      "label": "Promo code",
+      "placeholder": "Enter your code",
+      "apply": "Apply",
+      "remove": "Remove the promo code",
+      "applied": "{{amount}} TND off the sticker price",
+      "notForThisPack": "This code does not apply to this pack.",
+      "discountRow": "Promo code {{code}}"
+    }
   },
   "contact": {
     "publicTitle": "Contact the owner",
@@ -945,6 +955,45 @@
         "promote": "Give {{name}} full administrator access?",
         "demote": "Remove administrator access from {{name}}?"
       }
+    },
+    "promo": {
+      "subtitle": "Create discount codes for the single sticker and the pack of 2. Delivery is never discounted.",
+      "createTitle": "New promo code",
+      "codeLabel": "Code",
+      "codeHint": "Leave empty to generate a random code.",
+      "codePlaceholder": "e.g. RAMADAN20",
+      "percentLabel": "Discount (%)",
+      "fromLabel": "Valid from",
+      "untilLabel": "Valid until",
+      "maxLabel": "Maximum uses",
+      "maxHint": "Leave empty for unlimited uses.",
+      "maxPlaceholder": "Unlimited",
+      "preview": "Single sticker {{single}} → {{singleAfter}} TND · Pack of 2 {{double}} → {{doubleAfter}} TND",
+      "create": "Generate code",
+      "fixFields": "Check the highlighted fields.",
+      "listTitle": "All codes",
+      "code": "Code",
+      "discount": "Discount",
+      "validity": "Validity",
+      "uses": "Uses",
+      "usesUnlimited": "{{used}} / unlimited",
+      "statusHeader": "Status",
+      "status": {
+        "ACTIVE": "Active",
+        "NOT_STARTED": "Scheduled",
+        "EXPIRED": "Expired",
+        "USED_UP": "Used up",
+        "DISABLED": "Disabled"
+      },
+      "enable": "Enable",
+      "disable": "Disable",
+      "enabledToast": "{{code}} is enabled.",
+      "disabledToast": "{{code}} is disabled.",
+      "createdToast": "Promo code {{code}} created.",
+      "copied": "{{code}} copied.",
+      "copy": "Copy {{code}}",
+      "empty": "No promo codes yet",
+      "emptyHint": "Create your first code with the form above."
     }
   },
   "landing": {
@@ -1303,7 +1352,16 @@
     "noteRequired": "Please describe the problem in the note.",
     "renewalPending": "A renewal of one of these stickers is already on its way.",
     "renewalTooEarly": "One of these stickers cannot be renewed yet.",
-    "renewalSuperseded": "This renewal cannot be undone because the sticker's end date has changed since."
+    "renewalSuperseded": "This renewal cannot be undone because the sticker's end date has changed since.",
+    "promoNotFound": "This promo code does not exist.",
+    "promoNotStarted": "This promo code is not valid yet.",
+    "promoExpired": "This promo code has expired.",
+    "promoUsedUp": "This promo code has reached its usage limit.",
+    "promoDisabled": "This promo code is no longer available.",
+    "promoNotApplicable": "This promo code applies to the single sticker and the pack of 2 only.",
+    "promoCodeTaken": "This code already exists. Choose another one.",
+    "promoCodeFormat": "Use 3 to 32 letters, digits or dashes.",
+    "promoDates": "Check the dates: the end date must be today or later, and not before the start date."
   },
   "validation": {
     "email": "Invalid email address",

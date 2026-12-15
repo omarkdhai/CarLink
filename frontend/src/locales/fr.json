@@ -73,7 +73,8 @@
     "badge_one": "{{count}} nouveau",
     "badge_other": "{{count}} nouveaux",
     "backToSite": "Retour au site",
-    "orders": "Mes achats"
+    "orders": "Mes achats",
+    "adminPromoCodes": "Codes promo"
   },
   "auth": {
     "loginTitle": "Connexion",
@@ -316,7 +317,16 @@
     "styleLight": "Clair",
     "styleLightHint": "Blanc avec un bandeau bleu nuit",
     "styleRow": "Design",
-    "styleChange": "Modifier"
+    "styleChange": "Modifier",
+    "promo": {
+      "label": "Code promo",
+      "placeholder": "Saisissez votre code",
+      "apply": "Appliquer",
+      "remove": "Retirer le code promo",
+      "applied": "{{amount}} TND de réduction sur le prix du sticker",
+      "notForThisPack": "Ce code ne s'applique pas à ce pack.",
+      "discountRow": "Code promo {{code}}"
+    }
   },
   "contact": {
     "publicTitle": "Contacter le propriétaire",
@@ -965,6 +975,45 @@
         "promote": "Donner à {{name}} un accès administrateur complet ?",
         "demote": "Retirer l'accès administrateur de {{name}} ?"
       }
+    },
+    "promo": {
+      "subtitle": "Créez des codes de réduction pour le sticker seul et le pack de 2. La livraison n'est jamais réduite.",
+      "createTitle": "Nouveau code promo",
+      "codeLabel": "Code",
+      "codeHint": "Laissez vide pour générer un code aléatoire.",
+      "codePlaceholder": "ex. RAMADAN20",
+      "percentLabel": "Réduction (%)",
+      "fromLabel": "Valable du",
+      "untilLabel": "Valable jusqu'au",
+      "maxLabel": "Nombre maximal d'utilisations",
+      "maxHint": "Laissez vide pour un usage illimité.",
+      "maxPlaceholder": "Illimité",
+      "preview": "Sticker seul {{single}} → {{singleAfter}} TND · Pack de 2 {{double}} → {{doubleAfter}} TND",
+      "create": "Générer le code",
+      "fixFields": "Vérifiez les champs en rouge.",
+      "listTitle": "Tous les codes",
+      "code": "Code",
+      "discount": "Réduction",
+      "validity": "Validité",
+      "uses": "Utilisations",
+      "usesUnlimited": "{{used}} / illimité",
+      "statusHeader": "Statut",
+      "status": {
+        "ACTIVE": "Actif",
+        "NOT_STARTED": "Programmé",
+        "EXPIRED": "Expiré",
+        "USED_UP": "Épuisé",
+        "DISABLED": "Désactivé"
+      },
+      "enable": "Activer",
+      "disable": "Désactiver",
+      "enabledToast": "{{code}} est activé.",
+      "disabledToast": "{{code}} est désactivé.",
+      "createdToast": "Code promo {{code}} créé.",
+      "copied": "{{code}} copié.",
+      "copy": "Copier {{code}}",
+      "empty": "Aucun code promo pour le moment",
+      "emptyHint": "Créez votre premier code avec le formulaire ci-dessus."
     }
   },
   "landing": {
@@ -1323,7 +1372,16 @@
     "noteRequired": "Veuillez décrire le problème dans la note.",
     "renewalPending": "Le renouvellement de l'un de ces stickers est déjà en route.",
     "renewalTooEarly": "L'un de ces stickers ne peut pas encore être renouvelé.",
-    "renewalSuperseded": "Ce renouvellement ne peut pas être annulé, car la date de fin du sticker a changé depuis."
+    "renewalSuperseded": "Ce renouvellement ne peut pas être annulé, car la date de fin du sticker a changé depuis.",
+    "promoNotFound": "Ce code promo n'existe pas.",
+    "promoNotStarted": "Ce code promo n'est pas encore valable.",
+    "promoExpired": "Ce code promo a expiré.",
+    "promoUsedUp": "Ce code promo a atteint sa limite d'utilisation.",
+    "promoDisabled": "Ce code promo n'est plus disponible.",
+    "promoNotApplicable": "Ce code promo s'applique uniquement au sticker seul et au pack de 2.",
+    "promoCodeTaken": "Ce code existe déjà. Choisissez-en un autre.",
+    "promoCodeFormat": "Utilisez 3 à 32 lettres, chiffres ou tirets.",
+    "promoDates": "Vérifiez les dates : la date de fin doit être aujourd'hui ou plus tard, et pas avant la date de début."
   },
   "validation": {
     "email": "Adresse e-mail invalide",
