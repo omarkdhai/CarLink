@@ -41,7 +41,7 @@ HTTPS) with room to spare. No second server, no Kubernetes, no paid monitoring.
 The application stack does not change: `docker-compose.prod.yml` already contains
 Caddy (HTTPS) → nginx (website) → Spring Boot (API) → PostgreSQL + Redis.
 
-## 3. What you prepare (👤 you)
+## 3. Accounts and prerequisites
 
 1. **Domain** — buy it (e.g. on Cloudflare Registrar or Namecheap) and manage its DNS in Cloudflare.
 2. **Hetzner account** — create it; add your SSH public key in the console.
@@ -55,7 +55,7 @@ Caddy (HTTPS) → nginx (website) → Spring Boot (API) → PostgreSQL + Redis.
    authority) needed, and is a server in Germany acceptable for owners' phone numbers? If a Tunisian
    host is required, only step 4.1 below changes.
 
-## 4. Small code tasks before launch (🤖 me, one PR each)
+## 4. Code tasks before launch (one PR each)
 
 | # | Task | Why |
 |---|---|---|
@@ -151,6 +151,6 @@ Add things only when one of these happens:
 
 | When | What |
 |---|---|
-| Week 1 | You: domain, Hetzner, Resend, Turnstile, lawyer question · Code: all done |
+| Week 1 | Accounts: domain, Hetzner, Resend, Turnstile, lawyer question · Code: all done |
 | Week 2 | Server up (§5), test everything with friends (real SMS through TunisieSMS) |
 | Week 3 | **Public launch** |

@@ -10,5 +10,4 @@ description = "Test fixtures and generated files"
 paths = [
   '''^backend/src/test/''',
   '''^frontend/src/.*\.test\.tsx?$''',
-  '''^graphify-out/''',
 ]

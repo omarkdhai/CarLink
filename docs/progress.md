@@ -37,7 +37,7 @@ Status legend: ✅ done & verified · ⏳ in progress · ⬜ pending
 | `docker-compose.yml` | postgres:15-alpine, redis:7-alpine, mailhog (behind `email` profile) |
 | `.env.example`, `.gitignore`, `.dockerignore` | Environment + hygiene |
 | `docs/architecture.md`, `docs/security.md` | Architecture & security model |
-| `README.md`, `CLAUDE.md` | Docs / env notes |
+| `README.md` | Docs / env notes |
 
 ### Verification results
 
@@ -248,7 +248,7 @@ Integration test classes share one Postgres container, so email registration mus
 
 - **Ownership by 404, same as vehicles.** The dashboard loads only conversations whose vehicle the caller owns; a cross-owner read or mark-read resolves to not-found, so existence is never revealed.
 - **`read_at` = the read marker; `Null` means unread.** No separate unread counter column to drift — the list computes `unread` from `readAt == null`.
-- **List is lightweight; detail is the only full-content view.** The dashboard list truncates the last message to 80 chars; the full visitor text appears only in the authenticated, ownership-scoped detail view. This is the one deliberate exception to "message content never returned by APIs" (CLAUDE.md updated to state it) — content stays off every public/unauthenticated surface.
+- **List is lightweight; detail is the only full-content view.** The dashboard list truncates the last message to 80 chars; the full visitor text appears only in the authenticated, ownership-scoped detail view. This is the one deliberate exception to "message content never returned by APIs" (the project conventions state it) — content stays off every public/unauthenticated surface.
 - **Expiry sweeper is config-driven and idempotent.** `@Scheduled` (fixed delay from `sweep-interval-ms`) finds `PENDING`/`SENT` conversations past `expiresAt` and flips them to `EXPIRED`; running it on already-expired/final rows is a no-op.
 - **Message DTO renamed.** `conversation/dto/MessageResponse` would have shadowed the pre-existing `common/dto/MessageResponse` used for action acknowledgments — renamed to `ConversationMessageResponse`.
 
