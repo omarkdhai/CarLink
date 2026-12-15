@@ -207,7 +207,7 @@ Severity: **Critical** = exploitable now with high impact · **High** = must be 
 ## 4. Remediation plan
 
 Each phase ends with: all tests green (`mvn verify`, `npm test`, `npm run build`), commit + push per task,
-`graphify update .`, and this file updated (tick + date).
+and this file updated (tick + date).
 
 ### Phase 0 — Immediate (local safety + quick wins, ~1 day)
 
