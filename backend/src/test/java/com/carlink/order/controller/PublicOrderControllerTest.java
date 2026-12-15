@@ -76,7 +76,7 @@ class PublicOrderControllerTest {
                 eq(10), eq(60))).thenReturn(true);
         OrderResponse expected = new OrderResponse(
                 "CL-ABC12345", "PLACED", new BigDecimal("29.00"), "TND",
-                Instant.now(), List.of(), "DARK");
+                Instant.now(), List.of(), "DARK", null, BigDecimal.ZERO);
         when(orderService.create(validBody())).thenReturn(expected);
 
         OrderResponse response = controller.placeOrder(validBody(), null, request);

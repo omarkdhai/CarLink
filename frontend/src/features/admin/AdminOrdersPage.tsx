@@ -46,10 +46,10 @@ const STATUS_DOT: Record<OrderStatus, string> = {
 
 type Change = { order: AdminOrderView; status: OrderStatus }
 
-/** Flat delivery fee = total minus the item subtotals (the API does not send it separately). */
+/** Flat delivery fee = total minus the item subtotals plus any promo discount (the API does not send it separately). */
 function deliveryFee(o: AdminOrderView) {
   const items = o.items.reduce((sum, i) => sum + Number(i.subtotal), 0)
-  return Math.round((Number(o.totalAmount) - items) * 100) / 100
+  return Math.round((Number(o.totalAmount) - items + Number(o.discountAmount ?? 0)) * 100) / 100
 }
 
 export default function AdminOrdersPage() {
@@ -314,6 +314,14 @@ export default function AdminOrdersPage() {
                     <span className="text-sm font-semibold text-heading tabular-nums whitespace-nowrap">{f.money(it.subtotal, selected.currency)}</span>
                   </li>
                 ))}
+                {selected.promoCode && Number(selected.discountAmount) > 0 && (
+                  <li className="flex items-center justify-between gap-3 px-4 py-3 bg-success-soft">
+                    <p className="text-sm font-medium text-success">
+                      {t('order.promo.discountRow', { code: selected.promoCode })}
+                    </p>
+                    <span className="text-sm font-semibold text-success tabular-nums whitespace-nowrap">−{f.money(selected.discountAmount, selected.currency)}</span>
+                  </li>
+                )}
                 {deliveryFee(selected) > 0 && (
                   <li className="flex items-center justify-between gap-3 px-4 py-3 bg-muted/30">
                     <p className="text-sm text-muted-fg">{t('admin.orders.delivery')}</p>

@@ -51,7 +51,7 @@ public class OrderService {
 
     private static final int MAX_TOTAL_STICKERS = 100;
     /** Flat delivery fee (TND) applied once per order, on top of the pack price. */
-    private static final BigDecimal DELIVERY_FEE = new BigDecimal("7.00");
+    private static final BigDecimal DELIVERY_FEE = OrderPricing.DELIVERY_FEE;
     private static final int REFERENCE_RANDOM_LEN = 8;
     private static final SecureRandom SECURE_RANDOM = new SecureRandom();
     private static final char[] REFERENCE_CHARS =
@@ -70,6 +70,7 @@ public class OrderService {
     private final AuditLogService auditLogService;
     private final com.carlink.renewal.repository.StickerRenewalRepository renewalRepository;
     private final com.carlink.renewal.service.RenewalLedger renewalLedger;
+    private final com.carlink.promo.service.PromoCodeService promoCodeService;
 
     /** Most recent purchases shown in an owner's history. */
     private static final int HISTORY_LIMIT = 100;
@@ -91,6 +92,12 @@ public class OrderService {
                     "Order too large: maximum " + MAX_TOTAL_STICKERS + " stickers per order");
         }
 
+        // Checked and counted inside this transaction: if the order fails, the use is given back.
+        String promo = com.carlink.promo.service.PromoCodeService.normalize(request.promoCode());
+        com.carlink.promo.service.PromoCodeService.Applied applied = promo == null || promo.isEmpty()
+                ? null : promoCodeService.redeem(promo, request.items());
+        BigDecimal discount = applied == null ? BigDecimal.ZERO : applied.discount();
+
         String reference = generateReference();
 
         Order order = Order.builder()
@@ -104,7 +111,10 @@ public class OrderService {
                 .stickerStyle(request.stickerStyle() == null
                         ? com.carlink.order.model.StickerStyle.DARK : request.stickerStyle())
                 .status(OrderStatus.PLACED)
-                .totalAmount(computeTotal(request.items()))
+                .totalAmount(OrderPricing.total(request.items(), discount))
+                .promoCodeId(applied == null ? null : applied.promoCodeId())
+                .promoCode(applied == null ? null : applied.code())
+                .discountAmount(discount)
                 .currency("TND")
                 .createdAt(Instant.now())
                 .build();
@@ -174,7 +184,9 @@ public class OrderService {
                 order.getCurrency(),
                 order.getCreatedAt(),
                 items.stream().map(OrderItemView::from).toList(),
-                order.getStickerStyle().name());
+                order.getStickerStyle().name(),
+                order.getPromoCode(),
+                order.getDiscountAmount());
     }
 
     /**
@@ -334,14 +346,6 @@ public class OrderService {
         return sb.toString();
     }
 
-    private static BigDecimal computeTotal(List<OrderItemRequest> items) {
-        BigDecimal total = DELIVERY_FEE;
-        for (OrderItemRequest it : items) {
-            total = total.add(it.stickerPackage().packPrice().multiply(BigDecimal.valueOf(it.quantity())));
-        }
-        return total;
-    }
-
     private static OrderItem buildItem(Order order, OrderItemRequest it) {
         return OrderItem.builder()
                 .order(order)
@@ -385,7 +389,9 @@ public class OrderService {
                     o.getCustomerName(), o.getEmail(), o.getMobile(), o.getGovernorate().name(), o.getDeliveryAddress(), o.getDeliveryNotes(), o.getCreatedAt(),
                     own.stream().map(com.carlink.order.dto.OrderItemView::from).toList(),
                     o.getStickerStyle().name(),
-                    o.getKind().name());
+                    o.getKind().name(),
+                    o.getPromoCode(),
+                    o.getDiscountAmount());
         });
     }
 

@@ -11,6 +11,8 @@ import type {
   AdminUserResponse,
   AdminVehicleView,
   AuditLogResponse,
+  AdminPromoCodeView,
+  PromoCodeCreateRequest,
   MessageResponse,
   PageResponse,
   ReportDetailResponse,
@@ -134,6 +136,24 @@ export const adminApi = {
     stickers(reference: string): Promise<AdminOrderStickerView[]> {
       return apiClient
         .get<AdminOrderStickerView[]>(`${ADMIN}/orders/${reference}/stickers`)
+        .then((r) => r.data)
+    },
+  },
+
+  promoCodes: {
+    list(page = 0, size = 30): Promise<PageResponse<AdminPromoCodeView>> {
+      return apiClient
+        .get<PageResponse<AdminPromoCodeView>>(`${ADMIN}/promo-codes`, {
+          params: { page, size, sort: 'createdAt,desc' },
+        })
+        .then((r) => r.data)
+    },
+    create(body: PromoCodeCreateRequest): Promise<AdminPromoCodeView> {
+      return apiClient.post<AdminPromoCodeView>(`${ADMIN}/promo-codes`, body).then((r) => r.data)
+    },
+    setActive(id: string, active: boolean): Promise<AdminPromoCodeView> {
+      return apiClient
+        .patch<AdminPromoCodeView>(`${ADMIN}/promo-codes/${id}/active`, { active })
         .then((r) => r.data)
     },
   },
