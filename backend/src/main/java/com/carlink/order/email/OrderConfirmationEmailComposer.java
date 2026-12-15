@@ -57,7 +57,8 @@ public class OrderConfirmationEmailComposer {
         BigDecimal itemsSubtotal = items.stream()
                 .map(OrderItem::getSubtotal)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
-        BigDecimal delivery = order.getTotalAmount().subtract(itemsSubtotal);
+        BigDecimal discount = order.getDiscountAmount() == null ? BigDecimal.ZERO : order.getDiscountAmount();
+        BigDecimal delivery = order.getTotalAmount().subtract(itemsSubtotal).add(discount);
 
         String content = contentTemplate()
                 .replace("{{NAME}}", escape(name))
@@ -67,6 +68,8 @@ public class OrderConfirmationEmailComposer {
                 .replace("{{HEADING}}", renewal ? "Your renewal is confirmed!" : "Your order is confirmed!")
                 .replace("{{ITEMS}}", itemRows(items, order.getCurrency(), order.getStickerStyle()))
                 .replace("{{SUBTOTAL}}", money(itemsSubtotal, order.getCurrency()))
+                .replace("{{DISCOUNT_ROW}}", discount.signum() > 0
+                        ? discountRow(order.getPromoCode(), discount, order.getCurrency()) : "")
                 .replace("{{DELIVERY}}", money(delivery, order.getCurrency()))
                 .replace("{{TOTAL}}", money(order.getTotalAmount(), order.getCurrency()))
                 .replace("{{DELIVERY_ROWS}}", deliveryRows(order));
@@ -74,7 +77,7 @@ public class OrderConfirmationEmailComposer {
                 renewal ? "Renewal confirmation" : "Order confirmation", content,
                 "You received this email because an order was placed on CarLink with this address."));
 
-        return new EmailContent(subject, html, textBody(order, items, itemsSubtotal, delivery));
+        return new EmailContent(subject, html, textBody(order, items, itemsSubtotal, discount, delivery));
     }
 
     // ————————— HTML parts —————————
@@ -109,6 +112,16 @@ public class OrderConfirmationEmailComposer {
                     money(item.getSubtotal(), currency)));
         }
         return rows.toString();
+    }
+
+    /** "Promo code RAMADAN20  -5.80 TND", in green. */
+    private static String discountRow(String code, BigDecimal discount, String currency) {
+        return """
+                <tr>
+                  <td style="padding:4px 0;font-size:13px;line-height:20px;color:#059669;">Promo code %s</td>
+                  <td align="right" style="padding:4px 0;font-size:13px;line-height:20px;color:#059669;">-%s</td>
+                </tr>
+                """.formatted(escape(code), money(discount, currency));
     }
 
     private static String deliveryRows(Order order) {
@@ -185,6 +198,7 @@ public class OrderConfirmationEmailComposer {
                               <td style="padding:4px 0;font-size:13px;line-height:20px;color:#64748b;">Subtotal</td>
                               <td align="right" style="padding:4px 0;font-size:13px;line-height:20px;color:#0f172a;">{{SUBTOTAL}}</td>
                             </tr>
+                            {{DISCOUNT_ROW}}
                             <tr>
                               <td style="padding:4px 0;font-size:13px;line-height:20px;color:#64748b;">Delivery</td>
                               <td align="right" style="padding:4px 0;font-size:13px;line-height:20px;color:#0f172a;">{{DELIVERY}}</td>
@@ -222,7 +236,7 @@ public class OrderConfirmationEmailComposer {
     // ————————— plain text —————————
 
     private static String textBody(Order order, List<OrderItem> items,
-                                   BigDecimal itemsSubtotal, BigDecimal delivery) {
+                                   BigDecimal itemsSubtotal, BigDecimal discount, BigDecimal delivery) {
         String currency = order.getCurrency();
         StringBuilder text = new StringBuilder();
         boolean renewal = order.getKind() == com.carlink.order.model.OrderKind.RENEWAL;
@@ -247,6 +261,10 @@ public class OrderConfirmationEmailComposer {
                     .append('\n');
         }
         text.append("Subtotal: ").append(money(itemsSubtotal, currency)).append('\n');
+        if (discount.signum() > 0) {
+            text.append("Promo code ").append(order.getPromoCode()).append(": -")
+                    .append(money(discount, currency)).append('\n');
+        }
         text.append("Delivery: ").append(money(delivery, currency)).append('\n');
         text.append("Total: ").append(money(order.getTotalAmount(), currency)).append("\n\n");
 

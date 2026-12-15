@@ -46,6 +46,8 @@ import { GOVERNORATES } from '@/types'
 import type { Governorate, OrderResponse, StickerPackage, StickerStyle } from '@/types'
 import { SuccessMark } from '@/components/shared/SuccessMark'
 import { useCaptcha } from '@/components/shared/useCaptcha'
+import { PromoCodeField, type AppliedPromo } from '@/features/order/PromoCodeField'
+import { toApiError } from '@/services/errors'
 
 /** Hard ceiling shared with OrderService (100 stickers per order). */
 const MAX_TOTAL_STICKERS = 100
@@ -140,6 +142,9 @@ export default function OrderPage() {
     localStorage.getItem(LAST_REF_KEY),
   )
   const [submissionError, setSubmissionError] = useState<string | null>(null)
+  // A promo code the server accepted for this basket (memory only, re-checked at checkout).
+  const [promo, setPromo] = useState<AppliedPromo | null>(null)
+  const [promoError, setPromoError] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
 
   // Draft persistence — cleared once the order is placed.
@@ -166,7 +171,11 @@ export default function OrderPage() {
   const maxQty = Math.min(PACK_MAX_QTY, Math.floor(MAX_TOTAL_STICKERS / pack.stickers))
   const totalStickers = pack.stickers * qty
   const subtotal = pack.price * qty
-  const total = subtotal + DELIVERY_FEE
+  // Codes apply to the single sticker and the pack of 2, never to delivery
+  // (mirrors OrderPricing.java; prices are whole dinars, so this is exact).
+  const promoEligible = pkg !== 'BUSINESS'
+  const discount = promo && promoEligible ? Math.round(subtotal * promo.percentOff) / 100 : 0
+  const total = subtotal - discount + DELIVERY_FEE
   const minPrice = Math.min(...PACKS.map((p) => p.price))
 
   const captcha = useCaptcha()
@@ -181,6 +190,7 @@ export default function OrderPage() {
         deliveryAddress: details!.deliveryAddress,
         deliveryNotes: details?.deliveryNotes?.trim() || undefined,
         stickerStyle: style,
+        promoCode: promo && promoEligible ? promo.code : undefined,
       }, captcha.headers()),
     onSettled: () => captcha.reset(),
     onSuccess: (data) => {
@@ -188,7 +198,15 @@ export default function OrderPage() {
       localStorage.removeItem(DRAFT_KEY)
       setLastReference(data.reference)
     },
-    onError: (err) => setSubmissionError(http.humanizeError(err)),
+    onError: (err) => {
+      // A code that stopped working since it was applied: drop it and say why.
+      if (toApiError(err).code?.startsWith('PROMO_')) {
+        setPromo(null)
+        setPromoError(http.humanizeError(err))
+        return
+      }
+      setSubmissionError(http.humanizeError(err))
+    },
   })
 
   async function copyReference() {
@@ -291,6 +309,14 @@ export default function OrderPage() {
                       {t(`order.style${placed.stickerStyle === 'LIGHT' ? 'Light' : 'Dark'}`)}
                     </dd>
                   </div>
+                  {placed.promoCode && Number(placed.discountAmount) > 0 && (
+                    <div className="flex items-baseline justify-between gap-4 text-success">
+                      <dt>{t('order.promo.discountRow', { code: placed.promoCode })}</dt>
+                      <dd className="font-semibold tabular-nums">
+                        −{Number(placed.discountAmount).toFixed(2)} TND
+                      </dd>
+                    </div>
+                  )}
                   <div className="flex items-baseline justify-between gap-4">
                     <dt className="text-muted-fg">{t('order.deliveryRow')}</dt>
                     <dd className="font-semibold tabular-nums text-heading">
@@ -418,6 +444,8 @@ export default function OrderPage() {
           pkg={pkg}
           qty={qty}
           subtotal={subtotal}
+          discount={discount}
+          promoCode={promo?.code ?? null}
           total={total}
           style={style}
         />
@@ -648,7 +676,7 @@ export default function OrderPage() {
               </div>
 
               {/* Mobile totals (desktop uses the summary aside) */}
-              <MobileTotal pkg={pkg} qty={qty} subtotal={subtotal} total={total} style={style} />
+              <MobileTotal pkg={pkg} qty={qty} subtotal={subtotal} discount={discount} promoCode={promo?.code ?? null} total={total} style={style} />
 
               <nav className="mt-5 flex justify-end">
                 <button type="button" className={SUBMIT_BTN} onClick={() => setStep(2)}>
@@ -744,6 +772,25 @@ export default function OrderPage() {
                 </div>
               </div>
 
+              {/* Promo code */}
+              <div className="mt-5">
+                <PromoCodeField
+                  items={[{ stickerPackage: pkg, quantity: qty }]}
+                  applied={promo}
+                  discount={discount}
+                  eligible={promoEligible}
+                  error={promoError}
+                  onApplied={(p) => {
+                    setPromo(p)
+                    setPromoError(null)
+                  }}
+                  onRemove={() => {
+                    setPromo(null)
+                    setPromoError(null)
+                  }}
+                />
+              </div>
+
               {/* Order total */}
               <div className="mt-5 flex items-end justify-between border-t border-border pt-4">
                 <div>
@@ -751,9 +798,21 @@ export default function OrderPage() {
                   <p className="text-xs text-muted-fg">
                     {t('order.deliveryFeeNote', { fee: DELIVERY_FEE.toFixed(2) })}
                   </p>
+                  {discount > 0 && promo && (
+                    <p className="text-xs font-semibold text-success">
+                      {t('order.promo.discountRow', { code: promo.code })} −{discount.toFixed(2)} TND
+                    </p>
+                  )}
                 </div>
-                <span className="text-2xl font-semibold tabular-nums tracking-[-0.03em] text-heading">
-                  {total.toFixed(2)} TND
+                <span className="text-end">
+                  {discount > 0 && (
+                    <span className="block text-sm tabular-nums text-muted-fg line-through">
+                      {(subtotal + DELIVERY_FEE).toFixed(2)} TND
+                    </span>
+                  )}
+                  <span className="text-2xl font-semibold tabular-nums tracking-[-0.03em] text-heading">
+                    {total.toFixed(2)} TND
+                  </span>
                 </span>
               </div>
 
@@ -854,6 +913,8 @@ function OrderSummaryAside({
   pkg,
   qty,
   subtotal,
+  discount,
+  promoCode,
   total,
   className,
   style,
@@ -861,6 +922,8 @@ function OrderSummaryAside({
   pkg: StickerPackage
   qty: number
   subtotal: number
+  discount: number
+  promoCode: string | null
   total: number
   className?: string
   style: StickerStyle
@@ -896,6 +959,12 @@ function OrderSummaryAside({
           </dt>
           <dd className="font-semibold tabular-nums text-heading">{subtotal.toFixed(2)} TND</dd>
         </div>
+        {discount > 0 && promoCode && (
+          <div className="flex items-baseline justify-between gap-4 text-success">
+            <dt>{t('order.promo.discountRow', { code: promoCode })}</dt>
+            <dd className="font-semibold tabular-nums">−{discount.toFixed(2)} TND</dd>
+          </div>
+        )}
         <div className="flex items-baseline justify-between gap-4">
           <dt className="text-muted-fg">{t('order.deliveryRow')}</dt>
           <dd className="font-semibold tabular-nums text-heading">{DELIVERY_FEE.toFixed(2)} TND</dd>
@@ -931,12 +1000,16 @@ function MobileTotal({
   pkg,
   qty,
   subtotal,
+  discount,
+  promoCode,
   total,
   style,
 }: {
   pkg: StickerPackage
   qty: number
   subtotal: number
+  discount: number
+  promoCode: string | null
   total: number
   style: StickerStyle
 }) {
@@ -954,6 +1027,12 @@ function MobileTotal({
             </span>
             <strong className="shrink-0 font-bold text-heading">{subtotal.toFixed(2)} TND</strong>
           </div>
+          {discount > 0 && promoCode && (
+            <div className="flex items-baseline justify-between gap-3 text-success">
+              <span>{t('order.promo.discountRow', { code: promoCode })}</span>
+              <strong className="shrink-0 text-xs font-semibold">−{discount.toFixed(2)} TND</strong>
+            </div>
+          )}
           <div className="flex items-baseline justify-between gap-3 text-muted-fg">
             <span>{t('order.deliveryRow')}</span>
             <strong className="shrink-0 text-xs font-semibold text-muted-fg">

@@ -65,6 +65,8 @@ class OrderServiceTest {
     private final CarLinkProperties properties = TestProperties.minimal();
     private final OrderConfirmationEmailComposer confirmationEmailComposer =
             new OrderConfirmationEmailComposer();
+    private final com.carlink.promo.service.PromoCodeService promoCodeService =
+            org.mockito.Mockito.mock(com.carlink.promo.service.PromoCodeService.class);
     private OrderService orderService;
 
     @BeforeEach
@@ -73,7 +75,8 @@ class OrderServiceTest {
                 stickerRepository, tokenGenerator, imageGenerator, properties,
                 emailSender, confirmationEmailComposer, userRepository, cipher, auditLogService,
                 org.mockito.Mockito.mock(com.carlink.renewal.repository.StickerRenewalRepository.class),
-                org.mockito.Mockito.mock(com.carlink.renewal.service.RenewalLedger.class));
+                org.mockito.Mockito.mock(com.carlink.renewal.service.RenewalLedger.class),
+                promoCodeService);
     }
 
     private OrderCreateRequest orderRequest(List<OrderItemRequest> items) {
@@ -95,6 +98,42 @@ class OrderServiceTest {
     }
 
     // ---------- create ----------
+
+    @Test
+    void aPromoCodeTakesItsPercentOffTheStickerPriceNotTheDelivery() {
+        stubPersistSucceeds();
+        java.util.UUID promoId = java.util.UUID.randomUUID();
+        when(promoCodeService.redeem(eq("WELCOME20"), any()))
+                .thenReturn(new com.carlink.promo.service.PromoCodeService.Applied(
+                        promoId, "WELCOME20", 20, new java.math.BigDecimal("5.80")));
+        OrderCreateRequest request = new OrderCreateRequest(
+                List.of(new OrderItemRequest(StickerPackage.SINGLE, 1)), "Aymen Ben Ali", "+21655123456",
+                "buyer@example.com", Governorate.TUNIS, "12 Rue de Carthage", null, null, " welcome20 ");
+
+        OrderResponse response = orderService.create(request);
+
+        // 29.00 - 5.80 + 7.00 delivery.
+        assertThat(response.totalAmount()).isEqualByComparingTo("30.20");
+        assertThat(response.promoCode()).isEqualTo("WELCOME20");
+        assertThat(response.discountAmount()).isEqualByComparingTo("5.80");
+        ArgumentCaptor<Order> order = ArgumentCaptor.forClass(Order.class);
+        verify(orderRepository).save(order.capture());
+        assertThat(order.getValue().getPromoCodeId()).isEqualTo(promoId);
+        // The email shows the discount and keeps delivery at 7.00.
+        verify(emailSender).sendHtml(eq("buyer@example.com"), anyString(),
+                contains("-5.80 TND"), contains("Delivery: 7.00 TND"));
+    }
+
+    @Test
+    void anOrderWithoutACodeNeverTouchesPromoCodes() {
+        stubPersistSucceeds();
+
+        OrderResponse response = orderService.create(orderRequest(List.of(new OrderItemRequest(StickerPackage.SINGLE, 1))));
+
+        assertThat(response.totalAmount()).isEqualByComparingTo("36.00");
+        assertThat(response.discountAmount()).isEqualByComparingTo("0");
+        org.mockito.Mockito.verifyNoInteractions(promoCodeService);
+    }
 
     @Test
     void createUsesServerSidePricesAndMintsExactNumberOfStickers() {

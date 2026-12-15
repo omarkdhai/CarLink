@@ -79,6 +79,18 @@ public class Order {
     @Column(name = "total_amount", nullable = false, precision = 10, scale = 2)
     private BigDecimal totalAmount;
 
+    /** The promo code this order used, if any (kept as text: the code row may be deleted). */
+    @Column(name = "promo_code_id")
+    private UUID promoCodeId;
+
+    @Column(name = "promo_code", length = 32)
+    private String promoCode;
+
+    /** Taken off the sticker price by the promo code; totalAmount already includes it. */
+    @Column(name = "discount_amount", nullable = false, precision = 10, scale = 2)
+    @Builder.Default
+    private BigDecimal discountAmount = BigDecimal.ZERO;
+
     @Column(nullable = false, length = 3)
     private String currency;
 

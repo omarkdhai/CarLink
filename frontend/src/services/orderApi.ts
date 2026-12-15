@@ -6,6 +6,7 @@ import type {
   OrderItemRequest,
   OrderResponse,
   OrderSummaryResponse,
+  PromoCheckResponse,
   RenewalRequest,
   StickerPackage,
 } from '@/types'
@@ -16,6 +17,13 @@ export const orderApi = {
   /** Places a guest COD order. Returns raw sticker tokens exactly once. */
   createOrder(data: OrderCreateRequest, headers: Record<string, string> = {}): Promise<OrderResponse> {
     return apiClient.post<OrderResponse>(BASE, data, { headers }).then((r) => r.data)
+  },
+
+  /** Prices the basket with a promo code; rejects with a PROMO_* error code when it does not apply. */
+  checkPromo(code: string, items: OrderItemRequest[]): Promise<PromoCheckResponse> {
+    return apiClient
+      .post<PromoCheckResponse>('/public/promo-codes/check', { code, items })
+      .then((r) => r.data)
   },
 
   /** Token-free, PII-free summary for post-checkout status. */

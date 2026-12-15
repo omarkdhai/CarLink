@@ -78,7 +78,8 @@
     "badge_other": "{{count}} جداد",
     "badge_one": "{{count}} جديد",
     "backToSite": "رجوع للموقع",
-    "orders": "مشترياتي"
+    "orders": "مشترياتي",
+    "adminPromoCodes": "أكواد التخفيض"
   },
   "auth": {
     "loginTitle": "ادخل لحسابك",
@@ -321,7 +322,16 @@
     "styleLight": "فاتح",
     "styleLightHint": "أبيض مع شريط أزرق غامق",
     "styleRow": "التصميم",
-    "styleChange": "بدّل"
+    "styleChange": "بدّل",
+    "promo": {
+      "label": "كود التخفيض",
+      "placeholder": "اكتب الكود متاعك",
+      "apply": "طبّق",
+      "remove": "نحّي كود التخفيض",
+      "applied": "{{amount}} TND تخفيض على سوم الملصق",
+      "notForThisPack": "الكود هذا ما يخدمش على الباك هذا.",
+      "discountRow": "كود التخفيض {{code}}"
+    }
   },
   "contact": {
     "publicTitle": "كلّم مولى الكرهبة",
@@ -980,6 +990,45 @@
         "promote": "منح {{name}} صلاحيات المسؤول الكاملة؟",
         "demote": "سحب صلاحيات المسؤول من {{name}}؟"
       }
+    },
+    "promo": {
+      "subtitle": "اعمل أكواد تخفيض للملصق الواحد والباك متاع زوز. التوصيل ما عليهوش تخفيض.",
+      "createTitle": "كود تخفيض جديد",
+      "codeLabel": "الكود",
+      "codeHint": "خلّيه فارغ باش يتعمل كود عشوائي.",
+      "codePlaceholder": "مثلاً RAMADAN20",
+      "percentLabel": "التخفيض (%)",
+      "fromLabel": "صالح من",
+      "untilLabel": "صالح حتى لـ",
+      "maxLabel": "أقصى عدد استعمالات",
+      "maxHint": "خلّيه فارغ لاستعمال بلا حدود.",
+      "maxPlaceholder": "بلا حدود",
+      "preview": "ملصق واحد {{single}} ← {{singleAfter}} TND · باك زوز {{double}} ← {{doubleAfter}} TND",
+      "create": "اعمل الكود",
+      "fixFields": "ثبّت في الخانات المعلّمة.",
+      "listTitle": "الأكواد الكل",
+      "code": "الكود",
+      "discount": "التخفيض",
+      "validity": "الصلوحية",
+      "uses": "الاستعمالات",
+      "usesUnlimited": "{{used}} / بلا حدود",
+      "statusHeader": "الحالة",
+      "status": {
+        "ACTIVE": "خدّام",
+        "NOT_STARTED": "مبرمج",
+        "EXPIRED": "وفات مدّتو",
+        "USED_UP": "تكمّل",
+        "DISABLED": "موقّف"
+      },
+      "enable": "شغّل",
+      "disable": "وقّف",
+      "enabledToast": "{{code}} ولّى خدّام.",
+      "disabledToast": "{{code}} تْوقّف.",
+      "createdToast": "تعمل كود التخفيض {{code}}.",
+      "copied": "تنسخ {{code}}.",
+      "copy": "انسخ {{code}}",
+      "empty": "ما فمّا حتى كود تخفيض توّا",
+      "emptyHint": "اعمل أوّل كود بالفورمولار اللي الفوق."
     }
   },
   "landing": {
@@ -1244,7 +1293,16 @@
     "noteRequired": "اكتب شنوّة المشكل في الكلمة.",
     "renewalPending": "واحد من الملصقات هاذم التجديد متاعو في الثنية.",
     "renewalTooEarly": "واحد من الملصقات هاذم مازال ما ينجّمش يتجدّد.",
-    "renewalSuperseded": "ما تنجّمش تلغي التجديد هذا، على خاطر تاريخ الملصق تبدّل من بعد."
+    "renewalSuperseded": "ما تنجّمش تلغي التجديد هذا، على خاطر تاريخ الملصق تبدّل من بعد.",
+    "promoNotFound": "كود التخفيض هذا موش موجود.",
+    "promoNotStarted": "كود التخفيض هذا مازال ما بداش.",
+    "promoExpired": "كود التخفيض هذا وفات مدّتو.",
+    "promoUsedUp": "كود التخفيض هذا وصل للعدد الأقصى متاع الاستعمال.",
+    "promoDisabled": "كود التخفيض هذا ما عادش متوفّر.",
+    "promoNotApplicable": "كود التخفيض يخدم كان على الملصق الواحد والباك متاع زوز.",
+    "promoCodeTaken": "الكود هذا موجود. اختار واحد آخر.",
+    "promoCodeFormat": "استعمل من 3 لـ 32 حرف، أرقام ولا \"-\".",
+    "promoDates": "ثبّت في التواريخ: تاريخ النهاية لازم يكون اليوم ولا بعد، وموش قبل تاريخ البداية."
   },
   "validation": {
     "email": "الإيميل موش صحيح",
