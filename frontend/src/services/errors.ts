@@ -45,6 +45,15 @@ export function toApiError(error: unknown): ApiRequestError {
  */
 const CODE_I18N_KEYS: Record<string, string> = {
   NETWORK_ERROR: 'errors.network',
+  PROMO_NOT_FOUND: 'errors.promoNotFound',
+  PROMO_NOT_STARTED: 'errors.promoNotStarted',
+  PROMO_EXPIRED: 'errors.promoExpired',
+  PROMO_USED_UP: 'errors.promoUsedUp',
+  PROMO_DISABLED: 'errors.promoDisabled',
+  PROMO_NOT_APPLICABLE: 'errors.promoNotApplicable',
+  PROMO_CODE_TAKEN: 'errors.promoCodeTaken',
+  PROMO_CODE_FORMAT: 'errors.promoCodeFormat',
+  PROMO_DATES: 'errors.promoDates',
   VALIDATION_ERROR: 'errors.validation',
   INVALID_CREDENTIALS: 'errors.invalidCredentials',
   UNAUTHORIZED: 'errors.unauthorized',

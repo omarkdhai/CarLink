@@ -37,7 +37,7 @@ Access points:
 
 ## Conventions
 
-- Backend modules: `auth`, `user`, `vehicle`, `qr`, `contact`, `conversation`, `notification`, `admin`, `security`, `common`, `order`, `sticker`.
+- Backend modules: `auth`, `user`, `vehicle`, `qr`, `contact`, `conversation`, `notification`, `admin`, `security`, `common`, `order`, `sticker`, `promo` (promo codes: admin-created percentage off the single sticker and the pack of 2, redeemed atomically at checkout; never on delivery).
 - Each module: Controller → Service → Repository, with DTO/Mapper/Entity/Exception layers. **Never expose JPA entities through REST.**
 - Schema is Flyway-only (`ddl-auto: validate`). Migrations in `backend/src/main/resources/db/migration/V*.sql`.
 - Owner phone numbers, QR tokens, passwords, and message content must NEVER be logged, returned by public/unauthenticated APIs, or embedded in URLs/QR/HTML. Exceptions: (1) the owner-facing conversation dashboard (`/api/v1/conversations`) returns message content behind JWT auth + ownership checks (404 on mismatch), and `GET /api/v1/admin/reports/{id}` returns the last message to `ROLE_ADMIN` for moderation; (2) sticker QR tokens and activation codes are never returned to the buyer; they are stored AES-GCM encrypted and returned only to `ROLE_ADMIN` by `GET /api/v1/admin/orders/{reference}/stickers` (audited, never logged) so the admin can print them. See `docs/security.md`.
