@@ -96,6 +96,13 @@ Defaults applied from `carlink.ratelimit`:
 Both are Redis-backed, configurable via env, and return `429 Too Many Requests`
 with a `Retry-After` header.
 
+The public promo check (`POST /api/v1/public/promo-codes/check`) shares the
+per-IP order limit, which keeps guessing codes slow. Codes are not secrets: the
+check only says whether a code applies and how much it takes off. Guessing one
+gives at most the discount the admin chose to publish, and `max_uses` caps the
+damage of a code that leaks. The redeem at checkout is atomic, so a code can
+never be used more than `max_uses` times.
+
 ## Data at rest
 
 - Passwords: BCrypt strength 12.
@@ -173,7 +180,8 @@ and timestamps — never message text.
 
 All admin mutations (user activation/deactivation, role changes, report status transitions) are logged to `audit_logs` with:
 
-- Action type (`USER_ACTIVATE`, `USER_DEACTIVATE`, `USER_ROLE_CHANGE`, `REPORT_STATUS_CHANGE`)
+- Action type (`USER_ACTIVATE`, `USER_DEACTIVATE`, `USER_ROLE_CHANGE`, `REPORT_STATUS_CHANGE`,
+  and for promo codes `PROMO_CREATE`, `PROMO_ENABLE`, `PROMO_DISABLE`, among others)
 - Entity type and ID
 - Actor admin ID, IP address, User-Agent
 - Details as JSON (`{"from":"X","to":"Y"}` for role/status changes)
