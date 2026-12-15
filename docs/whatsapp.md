@@ -7,6 +7,34 @@ WhatsApp off in their profile ("Also send my alerts on WhatsApp", on by default)
 The alert counts as delivered as soon as **one** channel reaches the owner. The
 visitor sees "could not be delivered" only when both SMS and WhatsApp fail.
 
+## Production (live since December 2026)
+
+| Item | Value |
+|---|---|
+| Meta app | "CarLink", published (Live mode) |
+| WhatsApp Business Account | "CarLink", production (not the test account) |
+| Sender | the CarLink business number, display name "CarLink" |
+| Template | `carlink_alert`, Arabic (`ar`), category **Utility**, approved |
+| Webhook | `https://carlink.contact/api/v1/public/webhooks/whatsapp`, field `messages` subscribed |
+| Token | system user `carlinkapi`, permanent, scope `whatsapp_business_messaging` |
+| Billing | a payment method is attached to the WhatsApp account |
+
+The IDs (phone number ID, WABA ID), the token, the app secret and the verify
+token live only in the server's `.env.prod`. They are never committed.
+
+Lessons from going live:
+
+- **Error 10 ("permission")** on every send means the system user can see the
+  WhatsApp account but not the **messaging account**. In Business settings →
+  Accounts → *Messaging accounts* (Comptes de messagerie) → CarLink, give the
+  system user **full control**. Partial access is not enough.
+- **Utility, not Marketing.** Meta re-classified the first wording (a brand
+  header and promotional tone) as Marketing, which costs more and can be
+  blocked by the recipient's marketing opt-out. The approved body below is
+  purely transactional.
+- The test number and its 5-recipient list are no longer used; `WA_131030`
+  can only appear if `WHATSAPP_PHONE_NUMBER_ID` points at the test number again.
+
 ## How it works
 
 - CarLink never receives a message from the owner first, so WhatsApp only lets
@@ -26,6 +54,7 @@ visitor sees "could not be delivered" only when both SMS and WhatsApp fail.
 
   | Code | Meaning |
   |---|---|
+  | `WA_10` | Permission: the system user lacks full access to the messaging account. |
   | `WA_131026` | The number is not on WhatsApp, or the message can't be delivered. |
   | `WA_131030` | Test number: the recipient isn't in the allowed list. |
   | `WA_132001` | The template doesn't exist or isn't approved in this language. |
@@ -44,8 +73,9 @@ visitor sees "could not be delivered" only when both SMS and WhatsApp fail.
    numbers → Add. Use a number that isn't already registered on the WhatsApp
    app; a new SIM works. The display name is "CarLink", and Meta reviews it.
 4. **Permanent token.** In Business settings → Users → **System users**, add an
-   admin system user. Assign it the app and the WhatsApp account (full control),
-   then **Generate token** with `whatsapp_business_messaging` and
+   admin system user. Assign it the app, the WhatsApp account **and** the
+   matching messaging account, all with full control (without the messaging
+   account every send fails with error 10), then **Generate token** with `whatsapp_business_messaging` and
    `whatsapp_business_management`, and no expiry.
 5. **IDs and secrets** for `.env`:
    - `WHATSAPP_PHONE_NUMBER_ID`: WhatsApp → API setup, "Phone number ID" (not the phone number).
@@ -54,15 +84,16 @@ visitor sees "could not be delivered" only when both SMS and WhatsApp fail.
    - `WHATSAPP_VERIFY_TOKEN`: any long random string you choose, e.g. `openssl rand -hex 24`.
 6. **Template.** In WhatsApp Manager → Message templates → Create:
    - **Category:** Utility. **Name:** `carlink_alert`. **Language:** Arabic (`ar`).
-   - **Body:**
+   - **Body** (the approved production wording):
      ```
-     🚗 تنبيه CarLink
-     {{1}}
+     فما شكون سكانا الكود QR اللي على كرهبتك.
+     🚗 {{1}}
      💬 {{2}}
-
-     التنبيه موجود زادة في حسابك على CarLink.
+     التنبيه هذا مربوط بحسابك في CarLink، وتلقاه زادة في لوحة التحكم.
      ```
-     Meta refuses a body that starts or ends with a variable, hence the last line.
+     Meta refuses a body that starts or ends with a variable, hence the first
+     and last lines. Keep it transactional (no brand header, no offer), or Meta
+     classifies it as Marketing.
      It can also be created by API: `POST /v25.0/<WABA_ID>/message_templates`.
    - **Variable samples:** `{{1}}` = `🚧 كرهبتك سادّة عليّ`, `{{2}}` = `نستناك قدام الكرهبة`.
 

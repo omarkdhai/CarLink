@@ -37,10 +37,10 @@ development-grade default if omitted.
 
 | Variable | Notes |
 |---|---|
-| `MAIL_HOST` / `MAIL_PORT` | SMTP transport. Gmail: `smtp.gmail.com` on `465` (implicit TLS). |
-| `MAIL_USERNAME` / `MAIL_PASSWORD` | SMTP account. Gmail needs 2-step verification and a 16-character **App Password** — the normal account password is rejected. |
-| `MAIL_SMTP_AUTH` / `MAIL_SMTP_STARTTLS` | Default `true` / `false`. Keep STARTTLS `false` on port 465; set it `true` only when the provider is reached on 587. |
-| `MAIL_FROM` / `MAIL_REPLY_TO` | Envelope sender and Reply-To on every transactional mail. Gmail only accepts a sender the authenticated account owns, so both track `MAIL_USERNAME` until a branded mailbox exists. Customers replying to an order confirmation reach the Reply-To address. |
+| `MAIL_HOST` / `MAIL_PORT` | SMTP transport. Production uses **Resend**: `smtp.resend.com` on `587` (STARTTLS). See "Email (Resend)" below. |
+| `MAIL_USERNAME` / `MAIL_PASSWORD` | SMTP account. With Resend the username is the literal `resend` and the password is a Resend API key with **sending access only**. |
+| `MAIL_SMTP_AUTH` / `MAIL_SMTP_STARTTLS` | Default `true` / `false`. Set STARTTLS `true` on port 587 (Resend); keep it `false` only for implicit TLS on 465. |
+| `MAIL_FROM` / `MAIL_REPLY_TO` | Envelope sender and Reply-To on every transactional mail. `MAIL_FROM` must be on the domain verified in Resend (production: `no-reply@mail.carlink.contact`). `MAIL_REPLY_TO` is the mailbox customers reach when they reply (production: `hello@carlink.contact`). |
 | `EMAIL_PROVIDER` | Defaults to `smtp` in prod. **Never `mock` in production** — the mock sender logs messages instead of delivering them, so verification, password-reset and order-confirmation mail silently disappears. |
 | `APP_BASE_URL` | Public origin used to build QR, verification and reset links. Must be the real `https://` URL, or those links point nowhere. |
 | `APP_PUBLIC_URL` | Public frontend origin, used for links and CORS. |
@@ -62,6 +62,28 @@ development-grade default if omitted.
 | `RETENTION_*` | Data-retention periods, run daily at 03:30 (`RETENTION_CRON`): `RETENTION_CONVERSATION_DAYS` (90), `RETENTION_TOKEN_GRACE_DAYS` (7), `RETENTION_IP_DAYS` (90), `RETENTION_CONTACT_MESSAGE_DAYS` (365); `RETENTION_ENABLED=false` pauses it (e.g. during a restore). |
 | `PASSWORD_BREACH_CHECK` | Default `true` in prod: new passwords are checked against Have I Been Pwned by k-anonymity (only 5 hex characters of the SHA-1 leave the server). Needs outbound HTTPS to `api.pwnedpasswords.com`; if it is unreachable the check fails open. |
 | `JWT_ADMIN_ACCESS_EXPIRATION_MINUTES` | Admin access-token lifetime, default `5` (S-10). |
+
+### Email (Resend)
+
+Transactional email (verification, password reset, order confirmation, renewal
+reminders, contact form) goes through Resend's SMTP relay. Brevo was the first
+choice but its account verification could not be completed.
+
+1. In Resend → **Domains**, add the sending subdomain `mail.<your-domain>`
+   (EU region). Add the DNS records Resend shows (DKIM `TXT`, SPF `TXT` and the
+   `MX` on `send.mail.<your-domain>`) in Cloudflare, **DNS only** (grey cloud),
+   then wait for "Verified". Turn click and open tracking **off**: they rewrite
+   links and add a pixel, which hurts privacy and deliverability.
+2. In Resend → **API Keys**, create a key with **Sending access** limited to
+   that domain. Put it in `MAIL_PASSWORD`; `MAIL_USERNAME=resend`.
+3. Restart the backend and send a password reset to yourself. Resend → **Emails**
+   shows each message as delivered, bounced or complained.
+
+Every email is in English, uses the shared `EmailLayout` (logo, Bricolage
+Grotesque headings with system fallbacks) and embeds the logo inline as a
+`cid:` attachment, because some clients (Zoho, Outlook) block remote images.
+The free plan allows 100 emails per day and 3,000 per month; watch the usage
+page before a marketing push.
 
 **Rotating `JWT_SECRET` invalidates every issued access token.** Sessions
 recover transparently through their (database-backed) refresh token; to force
@@ -325,7 +347,11 @@ others. Also watch Postgres disk growth and readiness flapping.
 | Backend exits at startup, complains about the schema | A Flyway migration failed or is missing. Check `flyway_schema_history` (§10). |
 | Backend exits, "could not resolve parent POM" / Maven errors | Only affects `--build`; see the Dockerfile retry notes. A cached image avoids it. |
 | Verification emails never arrive | `EMAIL_PROVIDER` is `mock`, or SMTP is rejecting. Check §2 and the backend log. |
-| `535` / "Username and Password not accepted" | Gmail rejects the account password — create an App Password (2-step verification required) and put it in `MAIL_PASSWORD`. |
+| `535` authentication failed | `MAIL_USERNAME` is not the literal `resend`, or the API key in `MAIL_PASSWORD` was revoked or lacks sending access. |
+| `450` / "domain is not verified" | `MAIL_FROM` is not on the domain verified in Resend, or its DNS records were removed. |
+| Mail arrives without the logo | The client blocks images entirely; the logo is already inline (`cid:`), so nothing to fix server-side. |
+| WhatsApp channel shows `WA_10` | The system user lacks **full** access to the messaging account (see docs/whatsapp.md, step 4). |
+| Promo code always "used up" | `max_uses` reached, or two buyers raced for the last use; check the code's uses in Admin → Promo codes. |
 | Order confirmations missing but orders exist | The send is fail-safe: grep the backend log for `Order confirmation email could not be sent for <reference>`; the cause is on the following lines. The order itself was still created. |
 | QR / reset links point at `localhost` | `APP_BASE_URL` unset or wrong. It is required in prod, so this usually means the dev profile is active. |
 | Swagger still reachable | The `prod` profile is not active; `springdoc` is only disabled there. |
@@ -355,7 +381,8 @@ Not yet automated, listed so they are not mistaken for oversights:
   Watch the balance in the TunisieSMS client area: at zero every alert fails
   (log line `[TUNISIESMS] insufficient balance (402)`). Telnyx (`telnyx` and the
   `TELNYX_*` variables) remains available for SMS + alert calls.
-- **WhatsApp needs Meta's setup.** With `WHATSAPP_PROVIDER=meta` every alert is
+- **WhatsApp needs Meta's setup.** Production has run `WHATSAPP_PROVIDER=meta`
+  on the business number since December 2026. Every alert is
   also sent as the approved `carlink_alert` template (docs/whatsapp.md). Its
   delivered/read status arrives on the webhook
   `/api/v1/public/webhooks/whatsapp`, which needs the public HTTPS domain; until
@@ -502,7 +529,7 @@ and any new alert or test that would have caught it earlier.
 - Alerts work for 30 days after the end, then the QR page only says the sticker must be renewed.
   The 60 and 30 days are in `application.yml` (`carlink.renewal`). The site and the terms state
   them too, so change them together.
-- Reminder e-mails (French and Arabic) go out daily at 09:00 Tunisia time: 30 and 7 days before,
+- Reminder e-mails (in English, like every CarLink e-mail) go out daily at 09:00 Tunisia time: 30 and 7 days before,
   at the end, and when alerts stop. There is one e-mail per owner and none while a renewal is on
   its way. At most 150 go out per run and the rest the next day. Set
   `RENEWAL_REMINDERS_ENABLED=false` to stop them (alerts still stop on time).
@@ -510,3 +537,25 @@ and any new alert or test that would have caught it earlier.
   `lib/pricing.ts`.
 - Vehicle QR codes without a sticker (`POST /api/v1/vehicles/{id}/qr`) never expire, so creating
   them is off (`carlink.renewal.self-service-qr`).
+
+## Promo codes
+
+- The admin creates codes in **Admin → Promo codes** (`/admin/promo-codes`): a percentage from 1 to
+  90, a first and last valid day, and optionally a maximum number of uses. The code can be typed
+  (3 to 32 characters: letters, digits and `-`, saved in capitals) or left empty to generate an
+  8-character one without look-alike characters (no `0`/`O`, `1`/`I`/`L`).
+- Dates are whole days in Tunisia time: valid from 00:00 on the first day to 24:00 on the last.
+- The discount applies to the **single sticker and the pack of 2 only**, never to delivery, the
+  business pack or renewals. One code per order. 20% on one sticker: 29 − 5.80 + 7 = 30.20 TND.
+- The buyer checks a code on the order page with
+  `POST /api/v1/public/promo-codes/check` (display only, rate-limited per IP like orders). The
+  server prices the order again when it is placed and redeems the code with one conditional
+  `UPDATE`, inside the order's transaction: two buyers cannot both take the last use, and a failed
+  order gives the use back.
+- Refusals come back as `PROMO_NOT_FOUND`, `PROMO_NOT_STARTED`, `PROMO_EXPIRED`, `PROMO_USED_UP`,
+  `PROMO_DISABLED` or `PROMO_NOT_APPLICABLE`, which the order page shows in the buyer's language.
+- A code is never deleted, only disabled, so past orders keep their link to it. Orders store the
+  code text and the discount (`orders.promo_code`, `orders.discount_amount`); the confirmation
+  e-mail, the order screen and the admin order details show both.
+- Creating, disabling and enabling a code are recorded in the audit log (`PROMO_CREATE`,
+  `PROMO_DISABLE`, `PROMO_ENABLE`). Schema: `V19__promo_codes.sql`.

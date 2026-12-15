@@ -31,7 +31,7 @@ HTTPS) with room to spare. No second server, no Kubernetes, no paid monitoring.
 | Domain | `.com` now (~10 €/year); `.tn` later once the company exists | ~1 €/month |
 | DNS | Cloudflare free | 0 € |
 | HTTPS certificate | Let's Encrypt via Caddy (already in the project) | 0 € |
-| E-mail (verification, password reset, orders) | Brevo free plan, 300 mails/day | 0 € |
+| E-mail (verification, password reset, orders) | Resend free plan, 100 mails/day, 3,000/month | 0 € |
 | Bot protection | Cloudflare Turnstile | 0 € |
 | Uptime alert | UptimeRobot free (e-mail / Telegram when the site is down) | 0 € |
 | Application images | GitHub Container Registry (already automated, free for this public repo) | 0 € |
@@ -45,8 +45,8 @@ Caddy (HTTPS) → nginx (website) → Spring Boot (API) → PostgreSQL + Redis.
 
 1. **Domain** — buy it (e.g. on Cloudflare Registrar or Namecheap) and manage its DNS in Cloudflare.
 2. **Hetzner account** — create it; add your SSH public key in the console.
-3. **Brevo account** — verify your domain (Brevo gives you the SPF/DKIM records to add in Cloudflare);
-   note the SMTP login and key.
+3. **Resend account** (replaced Brevo, whose verification could not be completed): verify the sending subdomain (Resend gives the SPF/DKIM/MX records to add in Cloudflare);
+   create a sending-only API key (SMTP login `resend`, password = the key).
 4. **Turnstile** — in Cloudflare, create a site for your domain; note the site key and secret key.
 5. **SMS provider** — finish the contract; get the API documentation, test credentials, the sender
    name ("CarLink") and the price per SMS. Ask for a **monthly spending limit**.
@@ -60,7 +60,7 @@ Caddy (HTTPS) → nginx (website) → Spring Boot (API) → PostgreSQL + Redis.
 | # | Task | Why |
 |---|---|---|
 | ☑ 1 | Release images: a `vX.Y.Z` tag runs all tests and publishes the images to GHCR | The server only downloads, never builds (done, PR #40) |
-| ☑ 2 | `.env.prod.example` (Brevo, Turnstile and SMS settings pre-filled) + `scripts/prod-secrets.sh` (fills the passwords and keys with `openssl`, never prints them; no extra software on the server) | One file to fill on the server |
+| ☑ 2 | `.env.prod.example` (Resend, Turnstile and SMS settings pre-filled) + `scripts/prod-secrets.sh` (fills the passwords and keys with `openssl`, never prints them; no extra software on the server) | One file to fill on the server |
 | ☑ 3 | Sizing for a 4 GB server: memory limits per container, smaller Java heap, 2 GB swap note | So the database and the API never starve each other |
 | ☑ 4 | First admin in production: pass `ADMIN_BOOTSTRAP_EMAIL` / `ADMIN_BOOTSTRAP_PASSWORD` in `docker-compose.prod.yml` | Today the production stack has no way to create the admin |
 | ☑ 5 | `scripts/backup.sh`: nightly database dump, keep 14 on the server, copy to Backblaze B2 | Off-site copy in case the server is lost |
@@ -95,7 +95,7 @@ git clone https://github.com/omarkdhai/CarLink.git /opt/carlink
 ```bash
 cd /opt/carlink
 cp .env.prod.example .env.prod && sh scripts/prod-secrets.sh .env.prod   # (code task 2)
-nano .env.prod     # domain, e-mail, Brevo SMTP, Turnstile keys, TunisieSMS key, CARLINK_VERSION, first admin
+nano .env.prod     # domain, e-mail, Resend SMTP key, Turnstile keys, TunisieSMS key, CARLINK_VERSION, first admin
 chmod 600 .env.prod
 ```
 **Copy `PHONE_ENCRYPTION_KEY` into your password manager now.** Without it the saved phone numbers
@@ -151,6 +151,6 @@ Add things only when one of these happens:
 
 | When | What |
 |---|---|
-| Week 1 | You: domain, Hetzner, Brevo, Turnstile, lawyer question · Code: all done |
+| Week 1 | You: domain, Hetzner, Resend, Turnstile, lawyer question · Code: all done |
 | Week 2 | Server up (§5), test everything with friends (real SMS through TunisieSMS) |
 | Week 3 | **Public launch** |
